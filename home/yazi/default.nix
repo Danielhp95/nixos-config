@@ -8,17 +8,6 @@
 let
   p = theme.hash;
 
-  # https://github.com/yazi-rs/plugins — this pin MUST track nixpkgs' yazi
-  # (26.9.1; this rev already follows yazi's unreleased API, behind fallbacks
-  # that run clean on 26.9.1): the plugin API is versioned and a mismatch only
-  # fails at runtime (e.g. yazi #4235's fetchers).
-  officialPlugins = pkgs.fetchFromGitHub {
-    owner = "yazi-rs";
-    repo = "plugins";
-    rev = "603fa36d554750a827bbdb3b4d5f779c5b066c38";
-    hash = "sha256-DfcN2VU+8iQazgT9MXm2dj7742W5fhScSm1FEkd/5Tk=";
-  };
-
   # piper.yazi's previewers (settings.plugin below) run these on the file.
   # A CSV as a table. --no-infer keeps every cell as written (nushell would
   # show 0.00847 as 0.01), --flexible takes the record `head` may cut short.
@@ -40,20 +29,36 @@ in
     enableZshIntegration = false;
     enableNushellIntegration = false;
     initLua = ./init.lua;
+    # From pkgs.yaziPlugins wherever nixpkgs has the plugin, at the revision
+    # it carries: no pins here, and they move with the nixpkgs input. That is
+    # no promise they fit nixpkgs' yazi: the plugin API is versioned and a
+    # mismatch only fails at runtime (e.g. yazi #4235's fetchers), so run them
+    # after a bump that touches yazi or one of them.
     plugins = {
-      toggle-pane = "${officialPlugins}/toggle-pane.yazi";
-      mount = "${officialPlugins}/mount.yazi";
-      vcs-files = "${officialPlugins}/vcs-files.yazi";
-      zoom = "${officialPlugins}/zoom.yazi";
-      chmod = "${officialPlugins}/chmod.yazi";
-      smart-enter = "${officialPlugins}/smart-enter.yazi";
-      git = "${officialPlugins}/git.yazi";
-      full-border = "${officialPlugins}/full-border.yazi";
-      # Any shell command as a previewer: the notebook and CSV rules below
-      piper = "${officialPlugins}/piper.yazi";
-      # MIME type from the extension instead of file(1), on GVfs mounts only
-      # (the fetcher rule below): reading the head of every file there is slow
-      mime-ext = "${officialPlugins}/mime-ext.yazi";
+      inherit (pkgs.yaziPlugins)
+        toggle-pane
+        mount
+        vcs-files
+        zoom
+        chmod
+        smart-enter
+        git
+        full-border
+        # Any shell command as a previewer: the notebook and CSV rules below
+        piper
+        # MIME type from the extension instead of file(1), on GVfs mounts only
+        # (the fetcher rule below): reading the head of every file there is slow
+        mime-ext
+        yamb
+        restore
+        # Thumbnail + metadata preview (needs mediainfo, ffmpeg and
+        # imagemagick). Upstream deprecated it on 2026-09-08, as it did
+        # restore.yazi and gvfs.yazi, with yazi 26.9.1 the newest it supports.
+        mediainfo
+        # Phones (MTP), cameras and network shares via GVfs; the system side is
+        # services.gvfs and services.udisks2 in nixos/desktop.nix.
+        gvfs
+        ;
       # Jump to a visible file by its label, like Vimium's link hints. Set up
       # from here, not in init.lua: the label colours are the palette's.
       easyjump = {
@@ -75,6 +80,8 @@ in
         rev = "b6b1f123bec3e0db59bc2e4dce929e116a5465a3";
         hash = "sha256-VIs8BYbXbXVSrlKpmYAhuahIiWR4PWzjKZvOm+J6TBk=";
       };
+      # Pinned: nixpkgs' compress is the 0.6 tag, older than this revision and
+      # its multi-select fix.
       compress = pkgs.fetchFromGitHub {
         owner = "KKV9";
         repo = "compress.yazi";
@@ -88,35 +95,6 @@ in
         repo = "ucp.yazi";
         rev = "5ef8203d9d061f57b444b2c031f3b6172b060a03";
         hash = "sha256-G6PiS+srbxNu30Vz9Q1k3thfuQySMuNpdtmwgf6CjQc=";
-      };
-      yamb = pkgs.fetchFromGitHub {
-        owner = "h-hg";
-        repo = "yamb.yazi";
-        rev = "971b85862a1a2c5b8133da88b0dd4569adff296e";
-        hash = "sha256-pbwKj4NuIiBMyuRVtbOYWBREZbyg1mKLoCWIAkxrygc=";
-      };
-      restore = pkgs.fetchFromGitHub {
-        owner = "boydaihungst";
-        repo = "restore.yazi";
-        rev = "7bfcfcbda078b7e51d1ff9a62db9c654a3952fa4";
-        hash = "sha256-pmyS1rU5C6U9LloGoDFB8s6GwoMqG1Jve5OFooI64tU=";
-      };
-      # Thumbnail + metadata preview (needs mediainfo, ffmpeg and imagemagick).
-      # The repo's last commit: upstream deprecated it on 2026-09-08, as it did
-      # restore.yazi and gvfs.yazi, with yazi 26.9.1 the newest it supports.
-      mediainfo = pkgs.fetchFromGitHub {
-        owner = "boydaihungst";
-        repo = "mediainfo.yazi";
-        rev = "f1cec0b43a6b5904e1638ad050f044c4eb1383da";
-        hash = "sha256-p+wfTgQ4Td7Q/AIzsECzijam3NcPXxEPrpnUnT/028E=";
-      };
-      # Phones (MTP), cameras and network shares via GVfs; the system side is
-      # services.gvfs and services.udisks2 in nixos/desktop.nix.
-      gvfs = pkgs.fetchFromGitHub {
-        owner = "boydaihungst";
-        repo = "gvfs.yazi";
-        rev = "ebdb87c9783d302a0129911c31c0ae3eb27a5c9f";
-        hash = "sha256-0vW2LBv0r3N91wy5ajra8b0jPeLJ89iE0kP/meTVc7U=";
       };
     };
     keymap.mgr.prepend_keymap = import ./keymap.nix { inherit lib; };

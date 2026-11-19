@@ -36,7 +36,7 @@ Status:children_add(function()
 end, 500, Status.RIGHT)
 
 -- rounded borders around all panes
-require("full-border"):setup({ type = ui.Border.ROUNDED })
+require("full-border"):setup({ set = "rounded" })
 
 -- git status signs in the file list (fetchers registered in yazi.toml)
 require("git"):setup()
