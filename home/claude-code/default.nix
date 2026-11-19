@@ -52,6 +52,8 @@ let
   superpower = name: "${inputs.superpowers}/skills/${name}";
   pocock = category: name: "${inputs.mattpocock-skills}/skills/${category}/${name}";
   socratic = name: "${inputs.socratic-skills}/skills/${name}";
+  orchestra = name: "${inputs.ai-research-skills}/20-ml-paper-writing/${name}";
+  ars = name: "${inputs.academic-research-skills}/${name}";
 
   # One language server: its command, its arguments (the key is left out when
   # there are none) and the file extensions it takes, by language id.
@@ -118,7 +120,24 @@ in
     # mattpocock/skills: grill-with-docs runs /grilling with /domain-modeling.
     // lib.genAttrs [ "grill-with-docs" "domain-modeling" ] (pocock "engineering")
     // lib.genAttrs [ "grilling" "grill-me" "teach" ] (pocock "productivity")
-    // lib.genAttrs [ "quiz-me" "guide-me" ] socratic;
+    // lib.genAttrs [ "quiz-me" "guide-me" ] socratic
+    # Orchestra-Research's ML paper-writing category (they cross-link each other).
+    // lib.genAttrs [
+      "ml-paper-writing"
+      "systems-paper-writing"
+      "academic-plotting"
+      "presenting-conference-talks"
+    ] orchestra
+    # Imbad0202/academic-research-skills, the skills only: its plugin form adds
+    # a SessionStart announcement and a Python guard on every Write/Edit/Bash
+    # in every project. CC BY-NC 4.0.
+    // lib.genAttrs [
+      "academic-paper"
+      "academic-paper-reviewer"
+      "academic-pipeline"
+      "deep-research"
+      "sr-screener"
+    ] ars;
 
     # Mirrors danvim/lua/danvim/plugins/lsp.lua, minus leanls (runs from the
     # per-project elan toolchain, no stable nix binary to pin).
@@ -155,10 +174,20 @@ in
   # repo-news's shipped profiles, one per directory under skills/repo-news/repos.
   # Linked a file at a time so each repos/<slug>/ stays writable; profiles the
   # skill creates at runtime are plain files beside them.
-  home.file = lib.mapAttrs' (
-    slug: _:
-    lib.nameValuePair ".claude/skills/repo-news/repos/${slug}/profile.md" {
-      source = ./skills/repo-news/repos/${slug}/profile.md;
-    }
-  ) (builtins.readDir ./skills/repo-news/repos);
+  home.file =
+    lib.mapAttrs' (
+      slug: _:
+      lib.nameValuePair ".claude/skills/repo-news/repos/${slug}/profile.md" {
+        source = ./skills/repo-news/repos/${slug}/profile.md;
+      }
+    ) (builtins.readDir ./skills/repo-news/repos)
+    # The ARS skills cite `../shared/…`, `../scripts/…` and `../docs/…` from
+    # their repo root; the model resolves those against ~/.claude/skills.
+    # No SKILL.md inside, so Claude Code does not list them as skills.
+    // lib.genAttrs' [ "shared" "scripts" "docs" ] (
+      dir:
+      lib.nameValuePair ".claude/skills/${dir}" {
+        source = "${inputs.academic-research-skills}/${dir}";
+      }
+    );
 }

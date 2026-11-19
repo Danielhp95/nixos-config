@@ -9,6 +9,7 @@ in
 {
   inherit (inputs.iris.packages.${system}) iris;
   inherit (inputs.omnibin.packages.${system}) omnibin omnibin-shell;
+  inherit (inputs.tork.packages.${system}) tork;
   # ~/.face and the greeter's icon, on the palette's surface (./avatar).
   avatar = import ./avatar {
     pkgs = final;
@@ -20,6 +21,10 @@ in
   # pdftotext is what the assistant reads a PDF attachment with, and DICPATH
   # is where the composer looks first for a spelling dictionary.
   penguin-mail = inputs.penguin-mail.packages.${system}.penguin-mail.overrideAttrs (old: {
+    # cargoSetupHook now forces crates onto nixpkgs' system C libraries, and
+    # there is no system AWS-LC for aws-lc-sys to find: build the vendored
+    # copies, as upstream does.
+    dontCargoUseSystemLibs = true;
     preFixup = (old.preFixup or "") + ''
       gappsWrapperArgs+=(
         --suffix PATH : ${final.lib.makeBinPath [ final.poppler-utils ]}
@@ -33,6 +38,14 @@ in
   danvim = import ./danvim.nix { inherit inputs system theme; };
   # hy3 links against Hyprland's headers: build it against this Hyprland.
   inherit hyprland;
+  # /voice records by running `sox`/`rec`, found through PATH. The package is a
+  # prebuilt binary, so buildInputs would change nothing: put sox on the
+  # wrapper's PATH instead.
+  claude-code = prev.claude-code.overrideAttrs (old: {
+    postFixup = (old.postFixup or "") + ''
+      wrapProgram $out/bin/claude --prefix PATH : ${final.lib.makeBinPath [ final.sox ]}
+    '';
+  });
   # Patched (outfoxxed/hy3#343, unmerged): hy3.move_to_workspace(..., { follow
   # = true }) lets Hyprland move a floating or fullscreen window, then followed
   # with its own node for it. That node is null for a workspace's only window,
@@ -40,8 +53,11 @@ in
   # tiled windows it is one of those, so the view stayed behind. The patch
   # follows the moved window instead. When the hy3 input ships the fix the
   # patch stops applying: delete it and this override.
+  # Hyprland 6170b35 dropped hyprlang from its dependencies, but hy3 still
+  # includes <hyprlang.hpp>: add it back until hy3 drops the include.
   hy3 = (inputs.hy3.packages.${system}.hy3.override { inherit hyprland; }).overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [ ../home/hyprland/hy3-follow-without-node.patch ];
+    buildInputs = (old.buildInputs or [ ]) ++ [ final.hyprlang ];
   });
   inherit (inputs.hyprland.packages.${system}) xdg-desktop-portal-hyprland;
   # Patched; each body sits beside the configuration that depends on it.

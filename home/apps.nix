@@ -67,6 +67,7 @@ in
     gparted
     # Its "Open in Terminal" entry comes from nixos/desktop.nix.
     nautilus
+    tork # terminal torrent search and download
   ];
 
   # Started with the graphical session, in the tray.

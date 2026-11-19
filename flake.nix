@@ -15,8 +15,12 @@
     nix-index-database.url = "github:nix-community/nix-index-database";
     nix-index-database.inputs.nixpkgs.follows = "nixpkgs";
 
+    # On the release branch: unstable's cargoSetupHook (2026-11) links crates
+    # against system C libraries, and omnibin's package lists no SQLite for its
+    # rusqlite (`cannot find -lsqlite3`). Back to "nixpkgs" once upstream builds
+    # there, at the latest when stable moves to 26.11.
     omnibin.url = "github:fzakaria/omnibin";
-    omnibin.inputs.nixpkgs.follows = "nixpkgs";
+    omnibin.inputs.nixpkgs.follows = "stable";
 
     # Any nixpkgs release, date or commit on demand: (pkgs.multiverse.at "25.05").<name>
     # (pkgs/overlay.nix).
@@ -29,7 +33,7 @@
     hyprland = {
       type = "git";
       url = "https://github.com/hyprwm/Hyprland";
-      rev = "f389f008228d51fa48bdd69a4c9e2b91f24bb2da";
+      rev = "900c2a3ef54413576cf31da20dd566303319be80";
       submodules = true;
       inputs.nixpkgs.follows = "nixpkgs";
     };
@@ -65,7 +69,7 @@
     # (2026-11) fails Rust crates that link aws-lc and sqlite, as this one does.
     sable-next.url = "github:SableClient/sable-next";
 
-    penguin-mail.url = "github:c9dev/penguin-mail/v1.0.11";
+    penguin-mail.url = "github:c9dev/penguin-mail/v1.0.12";
     penguin-mail.inputs.nixpkgs.follows = "nixpkgs";
     # Terminal torrent search and download client.
     tork.url = "github:melqtx/tork";
@@ -99,6 +103,15 @@
     };
     codebase-to-course = {
       url = "github:zarazhangrui/codebase-to-course";
+      flake = false;
+    };
+    # Paper writing: ML venues (NeurIPS/ICML/ICLR...) and general academic.
+    ai-research-skills = {
+      url = "github:Orchestra-Research/AI-Research-SKILLs";
+      flake = false;
+    };
+    academic-research-skills = {
+      url = "github:Imbad0202/academic-research-skills";
       flake = false;
     };
   };

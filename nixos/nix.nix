@@ -27,6 +27,11 @@
       ];
       download-buffer-size = 268435456; # 256 MiB
       http-connections = 50;
+      # Two third-party caches are asked ahead of cache.nixos.org: give up on
+      # one that does not answer after 5 s (the default is 15), and build from
+      # source when a substitute fails instead of aborting.
+      connect-timeout = 5;
+      fallback = true;
     };
     # `nixpkgs#` is already pinned; add `nixos#` (alias) and `stable#`.
     registry = {
