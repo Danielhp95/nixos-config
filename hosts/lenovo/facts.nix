@@ -20,9 +20,7 @@ in
   };
 
   # A preference more than a fact about the machine: it rides here until a
-  # second machine makes the difference matter.
-  keyboard = {
-    layout = "us";
-    options = "caps:escape";
-  };
+  # second machine makes the difference matter. Caps Lock is keyd's
+  # (nixos/keyboard.nix), not an xkb option.
+  keyboard.layout = "us";
 }

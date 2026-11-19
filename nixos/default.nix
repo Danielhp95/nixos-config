@@ -30,6 +30,7 @@ in
     ./desktop.nix
     ./locale.nix
     ./caracole.nix
+    ./keyboard.nix
   ];
 
   nixpkgs.config.allowUnfree = true;
