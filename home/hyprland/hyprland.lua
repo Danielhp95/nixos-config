@@ -302,6 +302,16 @@ local hy3 = hl.plugin.hy3
 
 hl.bind(mod .. " + Return", hl.dsp.exec_cmd("kitty -1"), { description = "Open terminal" })
 
+-- Plain `kitty`, not `-1`, so the window carries its own class for the
+-- yazi-float rule, which sizes it to the monitor it opens on. Plain yazi: a
+-- text file opens in nvim inside this window and quitting it comes back to
+-- yazi; other files open in their own window (orphaned, ../yazi/default.nix),
+-- and yazi stays.
+hl.bind(
+	mod .. " + SHIFT + Y",
+	hl.dsp.exec_cmd("kitty --class yazi-float -o remember_window_size=no " .. bin.yazi),
+	{ description = "Open yazi in a floating terminal" }
+)
 hl.bind(mod .. " + D", hl.dsp.exec_cmd("vicinae toggle"), { description = "Open app launcher" })
 hl.bind(mod .. " + SHIFT + B", hl.dsp.exec_cmd("choose-bluetooth-device"), { description = "Choose Bluetooth device" })
 hl.bind(mod .. " + SHIFT + P", hl.dsp.exec_cmd("open-paper"), { description = "Open paper search" })
@@ -804,6 +814,16 @@ hl.window_rule({
 	match = { class = "^file-chooser$" },
 	float = true,
 	center = true,
+})
+-- Super+Shift+Y's yazi: the file dialog's 1200x800 on the 1920x1200 (logical)
+-- panel, as a fraction of whichever monitor it opens on. monitor_w/h are in
+-- logical pixels, so the scale is accounted for.
+hl.window_rule({
+	name = "yazi-float",
+	match = { class = "^yazi-float$" },
+	float = true,
+	center = true,
+	size = "monitor_w*0.625 monitor_h*0.667",
 })
 
 -- Opacity

@@ -126,6 +126,18 @@ in
       mgr = {
         linemode = "size";
       };
+      # The preset's `open`, orphaned like its `play`: the app gets a session
+      # of its own and outlives yazi's terminal (Super+Shift+Y's float, `fm`).
+      # Text still goes to `edit`, $EDITOR in this terminal, back to yazi on
+      # quit.
+      opener.open = [
+        {
+          run = "xdg-open %s1";
+          desc = "Open";
+          for = "linux";
+          orphan = true;
+        }
+      ];
       tasks = {
         # To render images past a given size
         image_bound = [

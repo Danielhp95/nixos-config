@@ -177,6 +177,7 @@ in
         find = lib.getExe config.programs.wl-find.package;
         present = lib.getExe presentScript;
         volume = lib.getExe pkgs.volume-all-sinks;
+        yazi = lib.getExe config.programs.yazi.package;
       };
     };
     plugins = [ pkgs.hy3 ];
