@@ -79,7 +79,6 @@ hl.config({
 	input = {
 		follow_mouse = 1,
 		kb_layout = host.keyboard.layout,
-		kb_options = host.keyboard.options,
 		touchpad = {
 			clickfinger_behavior = true, -- 2 finger right click
 			drag_lock = true, -- can lift finger briefly while dragging
@@ -102,7 +101,7 @@ hl.config({
 			-- Costly on the iGPU (blur sits behind almost every window), but
 			-- lighter settings were rejected on looks.
 			size = 12,
-			passes = 3,
+			passes = 2,
 		},
 		-- Floating windows only (the no-shadow-tiled rule below): a soft drop
 		-- in the palette's darkest surface instead of the default neutral grey.
@@ -116,8 +115,8 @@ hl.config({
 	xwayland = {
 		-- X11 clients draw 1:1 on eDP-1 instead of being stretched 2x: sharp,
 		-- and games see the panel's real 3840x2400. Such a client has to scale
-		-- its own UI (Steam: Settings > Interface; Zoom: ../zoom.nix), and its
-		-- cursor is half size.
+		-- its own UI: Xft.dpi and XSETTINGS tell it the panel's scale
+		-- (./default.nix; Zoom: ../zoom.nix), and its cursor is half size.
 		force_zero_scaling = true,
 	},
 
@@ -282,6 +281,7 @@ hl.on("hyprland.start", function()
 		hl.dispatch(hl.dsp.focus({ workspace = 2 })) -- start on the terminal workspace
 	end)
 	os.remove(state_path) -- belt and braces: clear anything a crash left behind
+	hl.exec_cmd(bin.xrdb) -- Xft.dpi for X11 clients (./default.nix)
 end)
 
 -- ─────────────────────────────────────────────────────────────────────────────
@@ -336,14 +336,21 @@ hl.bind(
 	hl.dsp.exec_cmd("noctalia msg screenshot-annotate"),
 	{ description = "Screenshot + annotate (full screen)" }
 )
-hl.bind(mod .. " + SHIFT + A", hl.dsp.exec_cmd("pavucontrol"), { description = "Open volume mixer" })
+-- hl.bind(mod .. " + SHIFT + A", hl.dsp.exec_cmd("pavucontrol"), { description = "Open volume mixer" })
+-- wiremix in its own kitty, floating like Super+Shift+Y's yazi (the
+-- wiremix-float rule sizes it).
+hl.bind(
+	mod .. " + SHIFT + A",
+	hl.dsp.exec_cmd("kitty --class wiremix-float -o remember_window_size=no " .. bin.wiremix),
+	{ description = "Open volume mixer (wiremix)" }
+)
 hl.bind(
 	mod .. " + CONTROL + V",
 	hl.dsp.exec_cmd("noctalia msg panel-toggle clipboard"),
 	{ description = "Open clipboard history" }
 )
 hl.bind(
-	mod .. " + SHIFT + slash",
+	mod .. " + CONTROL + slash",
 	hl.dsp.exec_cmd("noctalia msg panel-toggle kenn/keybind-cheatsheet:cheatsheet"),
 	{ description = "Open keybind cheatsheet" }
 )
@@ -558,6 +565,11 @@ hl.bind(
 )
 -- Ctrl+F for the whole screen: OCR, then a click on the match (wl-find, ./default.nix).
 hl.bind(mod .. " + slash", hl.dsp.exec_cmd(bin.find), { description = "Find text on screen and click it" })
+hl.bind(
+	mod .. " + SHIFT + slash",
+	hl.dsp.exec_cmd(bin.find .. " --all-outputs"),
+	{ description = "Find text on every output and click it" }
+)
 -- Volume / Brightness. The media keys arrive as bare XF86 keysyms (FN is
 -- resolved in keyboard firmware), so they take no modifier; `locked` keeps them
 -- working on the lock screen.
@@ -662,7 +674,28 @@ hl.bind(
 -- to this file and binds them at launch, but cannot add its own load line to
 -- this read-only config, so without this a reload drops them. It unbinds
 -- before binding, so the two never double up.
-pcall(dofile, os.getenv("HOME") .. "/.config/hypr/openwhispr-binds.lua")
+-- The file's binds carry no description, so the D-Bus method each one calls
+-- names it while the file runs.
+-- do
+-- 	local descriptions = {
+-- 		Toggle = "Toggle dictation (OpenWhispr)",
+-- 		ToggleMeeting = "Toggle meeting transcription (OpenWhispr)",
+-- 	}
+-- 	local bind, exec_cmd = hl.bind, hl.dsp.exec_cmd
+-- 	local last_cmd
+-- 	hl.dsp.exec_cmd = function(cmd, ...)
+-- 		last_cmd = cmd
+-- 		return exec_cmd(cmd, ...)
+-- 	end
+-- 	hl.bind = function(keys, action, opts)
+-- 		opts = opts or {}
+-- 		local method = last_cmd and last_cmd:match("com%.openwhispr%.App%.(%w+)")
+-- 		opts.description = opts.description or descriptions[method] or ("OpenWhispr: " .. tostring(method))
+-- 		return bind(keys, action, opts)
+-- 	end
+-- 	pcall(dofile, os.getenv("HOME") .. "/.config/hypr/openwhispr-binds.lua")
+-- 	hl.bind, hl.dsp.exec_cmd = bind, exec_cmd
+-- end
 
 -- ─────────────────────────────────────────────────────────────────────────────
 -- Layout: hy3 (plugin) config
@@ -724,6 +757,14 @@ hl.layer_rule({ name = "vicinae-blur", match = { namespace = "vicinae" }, blur =
 -- which layer rules' `blur = false` cannot refuse; ignore_alpha = 1.0 discards the
 -- blur everywhere. (The bar drops the request itself, see home/noctalia/bar.nix.)
 hl.layer_rule({ name = "noctalia-no-blur", match = { namespace = "^noctalia-" }, ignore_alpha = 1.0 })
+-- noctalia animates its own surfaces; Hyprland's layers fade on top of that
+-- glitches them (a panel reopened mid-close tears). Upstream's list:
+-- https://docs.noctalia.dev/noctalia/compositor-settings/hyprland/ ("Layer Animations")
+hl.layer_rule({
+	name = "noctalia-no-anim",
+	match = { namespace = "^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd|window-switcher)$" },
+	no_anim = true,
+})
 hl.layer_rule({ name = "vicinae-no-animation", match = { namespace = "vicinae" }, no_anim = true })
 -- slurp's region overlay ("selection"): without the layers fade-out, the dimmed
 -- overlay is already gone when grim captures right after slurp exits (wl-ocr).
@@ -821,6 +862,14 @@ hl.window_rule({
 hl.window_rule({
 	name = "yazi-float",
 	match = { class = "^yazi-float$" },
+	float = true,
+	center = true,
+	size = "monitor_w*0.625 monitor_h*0.667",
+})
+-- Super+Shift+A's wiremix, at the same size as yazi-float.
+hl.window_rule({
+	name = "wiremix-float",
+	match = { class = "^wiremix-float$" },
 	float = true,
 	center = true,
 	size = "monitor_w*0.625 monitor_h*0.667",

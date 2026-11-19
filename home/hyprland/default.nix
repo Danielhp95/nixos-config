@@ -133,7 +133,8 @@ in
     inputs.wl-find.homeManagerModules.default
   ];
 
-  # Find text on the focused output and click it (Super+/; github:Danielhp95/wl-find).
+  # Find text on the focused output and click it (Super+/; Super+Shift+/ for
+  # every output; github:Danielhp95/wl-find).
   # The module keeps its find bar loaded as wl-find-bar.service. QML colours
   # take an alpha byte first: #AARRGGBB.
   programs.wl-find = {
@@ -177,6 +178,9 @@ in
         find = lib.getExe config.programs.wl-find.package;
         present = lib.getExe presentScript;
         volume = lib.getExe pkgs.volume-all-sinks;
+        wiremix = lib.getExe pkgs.wiremix;
+        # -nocpp: no cpp on PATH, and the file has no directives.
+        xrdb = "${lib.getExe pkgs.xrdb} -nocpp -merge ${config.xresources.path}";
         yazi = lib.getExe config.programs.yazi.package;
       };
     };
@@ -188,6 +192,23 @@ in
     systemd = {
       variables = [ "--all" ];
       enableXdgAutostart = true;
+    };
+  };
+
+  # X11 clients draw 1:1 under hyprland.lua's force_zero_scaling, so they are
+  # told the panel's scale themselves. Xft.dpi reaches Qt, Electron, Java, Tk
+  # and plain Xft; X11 GTK takes its scale from XSETTINGS. Not GDK_SCALE: X11 GTK
+  # also reads Xft.dpi as its font DPI, and with GDK_SCALE set it ignores
+  # Gdk/UnscaledDPI, so text would be doubled twice (gdk/x11/xsettings-client.c).
+  # Wayland clients read neither. One value for every output: X11 apps are 2x on
+  # a 1x external monitor too. hyprland.lua merges the file at start (bin.xrdb).
+  xresources.properties."Xft.dpi" = 96 * host.panel.scale;
+  services.xsettingsd = {
+    enable = true;
+    settings = {
+      "Gdk/WindowScalingFactor" = host.panel.scale;
+      "Gdk/UnscaledDPI" = 96 * 1024;
+      "Xft/DPI" = 96 * host.panel.scale * 1024;
     };
   };
 

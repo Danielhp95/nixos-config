@@ -27,6 +27,7 @@ _: {
     ./spotify.nix
 
     ./lnav.nix
+    ./wiremix.nix
 
     ./terminal
 
