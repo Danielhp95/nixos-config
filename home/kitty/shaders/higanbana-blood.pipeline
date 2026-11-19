@@ -1,0 +1,9 @@
+# Spider lilies blooming over a smear of blood. The lilies run first, so the
+# blood, which is drawn behind anything that is not background, lands under
+# them as well as under the text.
+startgroup
+    animation_start cursor-trail-move
+    animation_stop 3400
+    animation_step 16
+    shaders higanbana blood
+endgroup

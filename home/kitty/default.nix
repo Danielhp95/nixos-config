@@ -83,6 +83,10 @@ in
       # An absolute store path, not a name: kitty caches pipelines by name and
       # recompiles on reload only when this option's value changes.
       custom_shaders = "${trail}/cursor-trail.pipeline";
+      # Spider lilies blooming over a smear of blood (./shaders), in place of
+      # the trail above. Its colours are the higanbana palette's, fixed in the
+      # .slang files rather than taken from the palette.
+      # custom_shaders = "${./shaders}/higanbana-blood.pipeline";
 
       # ── Cursor ──
       # Rest time before the trail follows; raising it makes typing bursts trail.
