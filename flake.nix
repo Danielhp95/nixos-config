@@ -59,6 +59,12 @@
     iris.url = "github:versenilvis/IRIS";
     iris.inputs.nixpkgs.follows = "nixpkgs";
 
+    # Matrix client (home/sable.nix). The GitHub mirror of git.sable.moe, so it
+    # is a tarball like the other inputs. Not following our nixpkgs: it builds
+    # from source against its own unstable pin, and unstable's cargoSetupHook
+    # (2026-11) fails Rust crates that link aws-lc and sqlite, as this one does.
+    sable-next.url = "github:SableClient/sable-next";
+
     penguin-mail.url = "github:c9dev/penguin-mail/v1.0.11";
     penguin-mail.inputs.nixpkgs.follows = "nixpkgs";
     # Terminal torrent search and download client.

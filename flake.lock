@@ -776,6 +776,19 @@
         "type": "github"
       }
     },
+    "nixpkgs_4": {
+      "locked": {
+        "lastModified": 1794537146,
+        "narHash": "sha256-bTKSclXJAmo9qdxPedTBHUGr8awPr4BrbOoOutJsYIc=",
+        "rev": "d5cc6833999746cffdfe0598f7bc801a57b887a9",
+        "type": "tarball",
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-26.11pre1119549.d5cc68339997/nixexprs.tar.zst?lastModified=1794537146&rev=d5cc6833999746cffdfe0598f7bc801a57b887a9"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst"
+      }
+    },
     "noctalia": {
       "inputs": {
         "nixpkgs": [
@@ -879,12 +892,31 @@
         "noctalia": "noctalia",
         "omnibin": "omnibin",
         "penguin-mail": "penguin-mail",
+        "sable-next": "sable-next",
         "socratic-skills": "socratic-skills",
         "spicetify-nix": "spicetify-nix",
         "stable": "stable",
         "superpowers": "superpowers",
         "walkthrough-skill": "walkthrough-skill",
         "wl-find": "wl-find"
+      }
+    },
+    "sable-next": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_4"
+      },
+      "locked": {
+        "lastModified": 1795105613,
+        "narHash": "sha256-RAeZbutiwd0Yy9duVXtpddsZeRru51UnF2jIFwQybDQ=",
+        "owner": "SableClient",
+        "repo": "sable-next",
+        "rev": "42fe2142d17432f42cb595e98c52b0c7f6a8183e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SableClient",
+        "repo": "sable-next",
+        "type": "github"
       }
     },
     "socratic-skills": {

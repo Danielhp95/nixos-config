@@ -49,5 +49,6 @@ _: {
     ./nix-tools.nix
     ./hardware-tools.nix
     ./zoom.nix
+    ./sable.nix
   ];
 }

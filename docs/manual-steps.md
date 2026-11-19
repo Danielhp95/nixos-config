@@ -7,6 +7,9 @@ What a rebuild cannot do. Each item names the module whose comments say why.
 - **Element** (`home/element.nix`): pick the palette's theme once in
   Settings → Appearance. `default_theme` only applies to a profile that never
   chose a theme; the choice lives in account data.
+- **Sable** (`home/sable.nix`): Settings → Appearance → custom themes →
+  import `~/.config/sable/dark.sable.css` and `light.sable.css` once, and
+  select each for its mode. Sable re-reads them when a switch rewrites them.
 - **Chromium** (`home/chromium.nix`): chrome://settings/appearance → Theme →
   Use GTK, once per profile.
 - **Vimium** (`home/firefox/vimium.nix`): Vimium Options → Backup and Restore →
