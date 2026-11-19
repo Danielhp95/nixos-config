@@ -56,7 +56,7 @@ in
         window_switcher.mru = true;
         # Panels get a dark body instead of pure glass, so headers like "Home"
         # stay readable over a busy window (glass | soft | solid).
-        panel_transparency = "soft";
+        panel.transparency_mode = "soft";
         # Push wallpaper changes to the greeter; passwordless via the Polkit
         # rule in nixos/greeter.nix.
         greeter_sync.auto_sync = true;
@@ -125,6 +125,11 @@ in
       };
 
       lockscreen.lock_before_suspend = true;
+
+      # The lock/unlock animation is picked at random from this list; the
+      # default holds twelve effects (v5.5.0 added "crt"). Pin it to a plain
+      # fade so every lock and unlock looks the same.
+      lockscreen.transition = [ "fade" ];
 
       control_center.shortcuts = [
         { type = "wifi"; }

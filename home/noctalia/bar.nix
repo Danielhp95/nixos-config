@@ -44,6 +44,7 @@ in
       ];
       center = [
         "privacy"
+        "claude_sessions"
         "workspaces"
         "dart"
       ];
@@ -74,6 +75,7 @@ in
         {
           id = "volbright";
           members = [
+            "usb" # hides itself while no drive is plugged in
             "bluetooth"
             "volume"
             "brightness"
@@ -163,6 +165,14 @@ in
 
       tailnet = {
         type = "rylos/tailnet:bar";
+      };
+
+      claude_sessions = {
+        type = "lfdominguez/claude-sessions:bar";
+      };
+
+      usb = {
+        type = "rylos/usb-manager:bar";
       };
     };
   };

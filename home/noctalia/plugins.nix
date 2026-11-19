@@ -39,6 +39,17 @@
       # gpu-screen-recorder front end, no bar widget: Super+Shift+R
       # (hyprland.lua) and the control-center tile drive it.
       "noctalia/screen_recorder"
+
+      # Live Claude Code sessions (working / waiting on you) and plan limits;
+      # a click jumps to the session's tmux pane. Reads ~/.claude/sessions
+      # every 2 s and only the transcript tail, unlike the dropped
+      # jrohland/claudecode's 31-day scan. Plan limits: api.anthropic.com
+      # with Claude Code's own OAuth token, at most every 5 min.
+      "lfdominguez/claude-sessions"
+
+      # Drives through udisks2 (nixos/desktop.nix): a bar glyph while one is
+      # plugged in, right click unmounts, locks and powers off every drive.
+      "rylos/usb-manager"
     ];
 
     # The recording lands on the clipboard as a file:// URI, which pastes as
