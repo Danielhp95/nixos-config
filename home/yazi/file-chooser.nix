@@ -13,6 +13,11 @@
     [filechooser]
     cmd=${pkgs.writers.writeNu "yazi-file-chooser" (builtins.readFile ./file-chooser.nu)}
     default_dir=$HOME
+    ; A save starts in the folder of the last successful save, never where the
+    ; app suggests (default_dir until there is one). Kept across restarts in
+    ; $XDG_STATE_HOME/xdg-desktop-portal-termfilechooser/last_dir; opens and
+    ; cancels leave it alone, and opens still start where the app suggests.
+    save_mode=last
     ; Since 1.5.0 the backend appends TERMCMD to the script's six arguments.
     ; file-chooser.nu opens its own kitty and ignores them; empty appends
     ; nothing (unset means `kitty --title termfilechooser`).
