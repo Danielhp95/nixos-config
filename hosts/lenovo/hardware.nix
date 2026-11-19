@@ -11,9 +11,12 @@
 }:
 
 let
-  # nvme0n1p1 ESP, p2 LUKS -> ext4 root, p3 LUKS -> swap.
+  # nvme0n1p1 ESP, p2 LUKS -> ext4 root, p3 LUKS -> the installer's 8.8 GB
+  # swap, unused since 2026-11-15 (LUKS UUID
+  # 62222a60-c16a-45da-a034-8ecfa93ef3e8). Its own passphrase was a second
+  # prompt on every boot and resume, and the swapfile on root holds the
+  # hibernation image anyway.
   luksUuid = "6e1bc8e1-f482-4b9a-8360-674b0438ac0b";
-  swapLuksUuid = "62222a60-c16a-45da-a034-8ecfa93ef3e8";
   espUuid = "7D69-4C07";
 
   # PCI:bus:device:function in decimal (the option rejects hex):
@@ -22,7 +25,6 @@ let
   nvidiaBusId = "PCI:1:0:0"; # 01:00.0 GB203M RTX 5090 Laptop
 
   luksDevice = "/dev/mapper/luks-${luksUuid}";
-  swapLuksDevice = "/dev/mapper/luks-${swapLuksUuid}";
 in
 {
   imports = [
@@ -37,6 +39,7 @@ in
   ];
 
   boot = {
+    tmp.cleanOnBoot = true;
     kernelPackages = pkgs.linuxPackages_latest;
 
     # spd5118 (DDR5 DIMM temperature sensors) fails every s2idle resume with
@@ -50,6 +53,10 @@ in
       # `filefrag -v /var/lib/swapfile` (first extent). Stable while the file
       # exists; re-read it if the swapfile is ever deleted or resized.
       "resume_offset=21657600"
+      # LZO threads for writing and reading the hibernation image (default 3
+      # of 24 CPUs). A boot parameter rather than the sysfs knob so it also
+      # applies to the resume read, which runs before tmpfiles.
+      "hibernate_compression_threads=8"
     ];
     # Hibernation image goes to the swapfile, inside the LUKS root.
     resumeDevice = luksDevice;
@@ -75,7 +82,6 @@ in
         device = "/dev/disk/by-uuid/${luksUuid}";
         allowDiscards = true;
       };
-      luks.devices."luks-${swapLuksUuid}".device = "/dev/disk/by-uuid/${swapLuksUuid}";
     };
 
     loader = {
@@ -126,10 +132,9 @@ in
     ];
   };
 
-  # Both behind zram in priority. The 8.8 GB partition is too small for a
-  # hibernation image, so a RAM-sized swapfile on the LUKS root holds it.
+  # Behind zram in priority. A RAM-sized swapfile on the LUKS root, which
+  # also holds the hibernation image.
   swapDevices = [
-    { device = swapLuksDevice; }
     {
       device = "/var/lib/swapfile";
       size = 64 * 1024; # MiB

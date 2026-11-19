@@ -38,24 +38,32 @@ _: {
       RUNTIME_PM_ENABLE = "01:00.1";
       USB_AUTOSUSPEND = 1;
 
+      # NOTE: I'm not going to keep this for long anyway
       # Battery care: stop at 85%, resume charging below 80%. TLP owns the
       # thresholds (UPower's own charge limit stays off). Before a trip,
       # `tlp fullcharge` charges to 100% once.
-      START_CHARGE_THRESH_BAT0 = 80;
-      STOP_CHARGE_THRESH_BAT0 = 85;
+      # START_CHARGE_THRESH_BAT0 = 80;
+      # STOP_CHARGE_THRESH_BAT0 = 85;
     };
   };
 
   services.upower = {
     enable = true;
     percentageCritical = 10;
-    # Power off before the cliff: 2% is under a minute at a 150 W load, less
-    # than UPower's polling plus a PowerOff can win (2026-10-05 ended in a hard
+    # Act before the cliff: 2% is under a minute at a 150 W load, less
+    # than UPower's polling plus a shutdown can win (2026-10-05 ended in a hard
     # power loss). noctalia's fixed 5% warning fires as this does; its 2% one
     # (the "Life before death" text, home/noctalia/stormlight.nix) never shows.
     percentageAction = 5;
-    # Not Hibernate yet: the swapfile resume (hosts/lenovo/hardware.nix) is
-    # untested. Switch this once `systemctl hibernate` round-trips cleanly.
-    criticalPowerAction = "PowerOff";
+    # Hibernate to the swapfile (hosts/lenovo/hardware.nix); first clean
+    # round trip 2026-11-15.
+    criticalPowerAction = "Hibernate";
   };
+
+  # Hibernation image target size. The default (2/5 of RAM, ~26 GB here) keeps
+  # the page cache, so the first hibernate (2026-11-15) wrote a 25.8 GB image
+  # (10 s just to preallocate it) and read it all back on resume. At 8 GiB the
+  # kernel drops cache first: less to write and read, at the cost of a cold
+  # cache after resume.
+  systemd.tmpfiles.rules = [ "w /sys/power/image_size - - - - 8589934592" ];
 }

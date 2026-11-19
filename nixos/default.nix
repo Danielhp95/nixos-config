@@ -60,8 +60,11 @@ in
   # the store when the one on the ESP is wrong (recovery without a USB stick).
   boot.kexec.enable = true;
 
-  # Compressed in-RAM swap; its higher priority puts it ahead of the LUKS swap.
+  # Compressed in-RAM swap; its higher priority puts it ahead of the swapfile.
   zramSwap.enable = true;
+
+  # TODO: add explanation
+  systemd.oomd.enableUserSlices = true;
 
   # BBR keeps throughput on lossy/high-latency links; fq is the qdisc it wants.
   boot.kernelModules = [ "tcp_bbr" ];
