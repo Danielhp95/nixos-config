@@ -2,7 +2,10 @@
 {
   # pulseaudio only for its CLI tools (pactl & co); pipewire-pulse is the
   # server. Not defaultPackages: assigning that drops perl/rsync/strace.
-  environment.systemPackages = [ pkgs.pulseaudio ];
+  environment.systemPackages = [
+    pkgs.pulseaudio
+    pkgs.pipewire.jack
+  ];
   security.rtkit.enable = true;
   services.pipewire = {
     enable = true;
@@ -11,6 +14,7 @@
     alsa.support32Bit = true;
 
     pulse.enable = true;
-    jack.enable = true;
+    # jack.enable is deprecated (global LD_LIBRARY_PATH); run JACK
+    # clients through `pw-jack <app>` instead.
   };
 }

@@ -1,7 +1,8 @@
 # Lenovo's Dolby "Balanced" speaker tuning for this model, from the Windows
 # driver (n4fao15w.exe: SOUNDWIRE_MAN_01FA_FUNC_3556_SUBSYS_234717AA.xml) via
-# speaker-tuning-to-easyeffects 95ffa65; the FIR is in the .irs. If quiet
-# passages swell then duck, drop "autogain" (its compressor isn't rebuilt).
+# speaker-tuning-to-easyeffects 95ffa65; the FIR is in the .irs. No autogain:
+# the sink volume is applied before the graph, so its -26 LUFS target undid
+# the slider and pinned output near -21 LUFS.
 dsp:
 with dsp;
 let
@@ -87,19 +88,6 @@ sink {
       name = "dialog";
       bands = [ (bell 2500 1.241652308 0.7) ]; # +1.9 dB
     })
-    {
-      type = "lv2";
-      name = "autogain";
-      plugin = lsp "autogain_stereo";
-      control = {
-        level = -26.0;
-        silence = -50.0;
-        weight = 5.0;
-        lkahead = 0.0;
-        tgrow_l = 10000.0;
-        tfall_l = 4000.0;
-      };
-    }
     {
       type = "lv2";
       name = "reg";
