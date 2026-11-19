@@ -13,6 +13,10 @@
     [filechooser]
     cmd=${pkgs.writers.writeNu "yazi-file-chooser" (builtins.readFile ./file-chooser.nu)}
     default_dir=$HOME
+    ; Since 1.5.0 the backend appends TERMCMD to the script's six arguments.
+    ; file-chooser.nu opens its own kitty and ignores them; empty appends
+    ; nothing (unset means `kitty --title termfilechooser`).
+    env=TERMCMD=
   '';
 
   # GTK apps draw their own file dialog unless told to ask the portal

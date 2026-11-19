@@ -57,14 +57,18 @@ def "main confirm" [file: string, yes: string] {
   if ((input listen --types [key]).code | str lowercase) == "y" { touch $yes }
 }
 
-def main [
-  multiple: string
-  directory: string
-  save: string
-  path: string # where to start; for a save, the placeholder
-  out: string # one chosen path per line goes here
-  debug?: string
-] {
+# The backend passes six arguments, then (since 1.5.0) the words of its
+# TERMCMD, which file-chooser.nix sets empty. --wrapped takes whatever comes
+# after the six as plain strings, flags included, so a TERMCMD that is not
+# empty after all (`kitty --title …`) is ignored instead of failing every
+# dialog. The sixth, debug, is unused.
+def --wrapped main [...args: string] {
+  let multiple = $args.0
+  let directory = $args.1
+  let save = $args.2
+  let path = $args.3 # where to start; for a save, the placeholder
+  let out = $args.4 # one chosen path per line goes here
+
   let cwd_file = $"($out).cwd"
   let yes = $"($out).yes"
   rm -f $cwd_file $yes
