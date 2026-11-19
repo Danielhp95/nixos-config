@@ -44,6 +44,41 @@ def window [width: string, height: string, command: list<string>] {
   }
 }
 
+# Why yazi came back instead of answering. A notification, because the window
+# closes and reopens; without a notification daemon (the test harness) it is
+# simply not shown.
+def tell [why: string] {
+  try { ^notify-send --app-name "File dialog" --expire-time 4000 $why }
+}
+
+# What an open dialog does with yazi's answer: { answer } to give the app, or
+# { start, why } to reopen yazi at `start` (`why` shown when not empty). yazi
+# in chooser mode answers with whatever Enter was pressed on, files and
+# folders alike, and as many as were selected, whatever the app asked for.
+def open-verdict [chosen: list<string>, directory: string, multiple: string] {
+  let typed = $chosen | each {|p| { path: $p, type: ($p | path expand | path type) } }
+  let dirs = $typed | where type == dir | get path
+  let files = $typed | where type == file | get path
+  if $directory == "1" {
+    if ($files | is-not-empty) {
+      return { start: $files.0, why: "Choose a folder: Enter on it, or q inside it" }
+    }
+    if $multiple != "1" and ($dirs | length) > 1 {
+      return { start: $dirs.0, why: "This dialog takes one folder" }
+    }
+    return { answer: $dirs }
+  }
+  # Enter on a folder enters it, as in the file manager.
+  if ($files | is-empty) {
+    return { start: ($dirs | get 0? | default ($chosen.0 | path dirname)), why: "" }
+  }
+  if $multiple != "1" and ($files | length) > 1 {
+    return { start: $files.0, why: "This dialog takes one file" }
+  }
+  # Folders selected together with files are dropped.
+  { answer: $files }
+}
+
 # What the window that asks runs: `yes` is created on y, and on no other key.
 def "main confirm" [file: string, yes: string] {
   print $"(ansi cursor_off)
@@ -79,23 +114,51 @@ def --wrapped main [...args: string] {
     ls -l $path | first | insert content (open --raw $path | into binary)
   }
 
-  # yazi, and again for as long as an overwrite is turned down.
+  # yazi, and again for as long as its answer is not one to give the app: a
+  # folder to enter, the wrong kind or number of paths, an overwrite turned
+  # down.
   mut start = $path
   mut left = [] # every folder yazi was left in
+  mut last_cwd = "" # where the last window was left with q; "" after Q
   loop {
     window 1200 800 [yazi $"--chooser-file=($out)" $"--cwd-file=($cwd_file)" $start]
     let cwd = if ($cwd_file | path exists) { open --raw $cwd_file | str trim } else { "" }
     rm -f $cwd_file
     if $cwd != "" { $left ++= [$cwd] }
+    $last_cwd = $cwd
 
     let chosen = answers $out
-    if $save != "1" or ($chosen | is-empty) { break }
+    if ($chosen | is-empty) { break }
 
-    # A save names one file. Enter on a folder names the folder, and the
-    # portal then gives up half way: the app gets an error and the placeholder
-    # stays where it was, instructions under the document's name. With no
-    # answer the portal cancels and removes it.
-    if ($chosen | length) > 1 or ($chosen.0 | path expand | path type) != "file" {
+    if $save != "1" {
+      let verdict = open-verdict $chosen $directory $multiple
+      if "answer" in $verdict {
+        $verdict.answer | each {|p| $"($p)\n" } | str join | save -f --raw $out
+        break
+      }
+      rm -f $out
+      if $verdict.why != "" { tell $verdict.why }
+      $start = $verdict.start
+      continue
+    }
+
+    # A save names one file. The portal is never handed a folder: it would
+    # give up half way, the app getting an error and the placeholder staying
+    # where it was, instructions under the document's name. Enter on a folder
+    # enters it, as `l` does; with no answer the portal cancels and removes
+    # the placeholder.
+    let kind = $chosen.0 | path expand | path type
+    if ($chosen | length) == 1 and $kind == "dir" {
+      rm -f $out
+      $start = $chosen.0
+      continue
+    }
+    if ($chosen | length) > 1 {
+      rm -f $out
+      tell "Choose one file to save as"
+      continue
+    }
+    if $kind != "file" {
       rm -f $out
       break
     }
@@ -112,9 +175,10 @@ def --wrapped main [...args: string] {
     $start = $chosen.0
   }
 
-  # Choosing a directory: leaving yazi inside one picks it.
-  if $directory == "1" and (answers $out | is-empty) and ($left | is-not-empty) {
-    $"($left | last)\n" | save -f --raw $out
+  # Choosing a directory: leaving yazi inside one with q picks it. Only the
+  # window that ended the dialog counts: Q there cancels, even after a reopen.
+  if $directory == "1" and (answers $out | is-empty) and $last_cwd != "" {
+    $"($last_cwd)\n" | save -f --raw $out
   }
 
   if $placeholder == null { return }
