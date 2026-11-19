@@ -47,5 +47,14 @@
     eza.enable = true;
     # Smart cd (also feeds yazi's builtin z/Z jumps)
     zoxide.enable = true;
+    # Better grep; the television text channel runs it. The arguments go to
+    # the file RIPGREP_CONFIG_PATH names, so they hold for every rg started
+    # in the session, danvim's included.
+    ripgrep = {
+      enable = true;
+      # Case-insensitive unless the pattern has an upper-case letter.
+      arguments = [ "--smart-case" ];
+    };
   };
+  my.liveSessionVariables = [ "RIPGREP_CONFIG_PATH" ];
 }

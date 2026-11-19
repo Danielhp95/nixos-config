@@ -5,6 +5,17 @@ autoload -U edit-command-line
 zle -N edit-command-line
 bindkey '^[^E' edit-command-line
 
+# Ctrl-Z on an empty line resumes the job Ctrl-Z just suspended. The leading
+# space keeps the `fg` out of the history (HIST_IGNORE_SPACE; atuin skips such
+# lines too). With text on the line the key does nothing, as before.
+function fg-on-empty-line() {
+  [[ -z $BUFFER ]] || return 0
+  BUFFER=' fg'
+  zle accept-line
+}
+zle -N fg-on-empty-line
+bindkey '^Z' fg-on-empty-line
+
 
 # Application mode while zle is active: only then are the $terminfo keys valid
 if (( ${+terminfo[smkx]} )) && (( ${+terminfo[rmkx]} )); then

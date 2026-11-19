@@ -51,7 +51,7 @@ in
         + "$python$nodejs$rust$lua$golang$java$kotlin$c$cpp$dotnet"
         + "$php$ruby$swift$dart$scala$elixir$haskell$julia$zig"
         + "$status"
-        + "$cmd_duration$jobs$battery$time"
+        + "$cmd_duration$jobs$time"
         + "\n$character";
 
       # Every slot under its own name, in snake_case: starship lower-cases the
@@ -174,26 +174,6 @@ in
         format = pill "surface" "[$symbol$number](fg:mauve bg:surface)";
         symbol = "󰒲 ";
         number_threshold = 1;
-      };
-
-      # Battery: hidden while healthy, gold at 30%, bold red at 15%
-      battery = {
-        format = pill "surface" "[$symbol$percentage]($style)";
-        full_symbol = "󰁹 ";
-        charging_symbol = "󰂄 ";
-        discharging_symbol = "󰁾 ";
-        unknown_symbol = "󰂑 ";
-        empty_symbol = "󰂎 ";
-        display = [
-          {
-            threshold = 15;
-            style = "bold fg:error bg:surface";
-          }
-          {
-            threshold = 30;
-            style = "fg:gold bg:surface";
-          }
-        ];
       };
 
       # Non-zero exit — the one red pill; bold dark-on-red like the hot slabs

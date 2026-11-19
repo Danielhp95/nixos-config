@@ -75,6 +75,12 @@ _: {
         bdm = "!git branch --merged | grep -v '*' | xargs -n 1 git branch -d";
       };
       pull.rebase = false;
+      # `git push` on a new branch creates its upstream; no --set-upstream.
+      push.autoSetupRemote = true;
+      # A dirty tree is stashed before a merge (a pull included) or a rebase
+      # and restored after it.
+      merge.autoStash = true;
+      rebase.autoStash = true;
       diff.mnemonicPrefix = true;
       diff.algorithm = "patience";
     };
