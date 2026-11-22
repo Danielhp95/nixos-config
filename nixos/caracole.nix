@@ -22,7 +22,10 @@
     # Chords worked out from audio: the caracole-autochords unit after each
     # nightly run, the YouTube step, and the page's sheet from a YouTube video.
     # Brings torch, beat_this, librosa, yt-dlp and the two model files.
-    autochords.enable = true;
+    autochords = {
+      enable = true;
+      cuda = true;
+    };
   };
 
   # The library is group caracole, setgid, mode 2775: wanted.txt,

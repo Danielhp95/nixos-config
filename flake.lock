@@ -70,11 +70,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1795072154,
-        "narHash": "sha256-N6QTxn6aouuRb3kQo3OUx4vNPJNUtoqa27s8zxz1uBA=",
+        "lastModified": 1795386036,
+        "narHash": "sha256-TudMrYh+gvNOeM3SxMDibz4xrUNrIj/cYRN4hxk9wHQ=",
         "owner": "Danielhp95",
         "repo": "caracole",
-        "rev": "1b5b15fa782f5a4d548c07d565720e8c4ab15703",
+        "rev": "677508f835422de96d50c1c6f0f52c29d8f0cef9",
         "type": "github"
       },
       "original": {
