@@ -9,7 +9,7 @@ let
 in
 {
   programs.element-desktop = {
-    enable = true;
+    enable = false;
     settings = {
       default_theme = "custom-Ember";
 
