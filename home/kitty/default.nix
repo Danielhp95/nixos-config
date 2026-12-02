@@ -123,6 +123,16 @@ in
       dim_opacity = "1.0";
 
       clipboard_control = "write-clipboard write-primary";
+
+      # ── Remote control ──
+      # handy-router (../handy.nix) pastes dictation into Claude Code sessions
+      # running straight in a kitty window with `kitten @ send-text`. Only
+      # through this socket, in $XDG_RUNTIME_DIR (mode 0700, so this user
+      # alone, as with tmux's socket), not by escape codes from programs inside
+      # kitty. Not an abstract `unix:@` socket: any local user can connect to
+      # those. Windows opened before a kitty restart don't have it.
+      allow_remote_control = "socket-only";
+      listen_on = "unix:\${XDG_RUNTIME_DIR}/kitty-{kitty_pid}";
     }
     // lib.listToAttrs (lib.imap0 (i: c: lib.nameValuePair "color${toString i}" c) p.ansi);
 

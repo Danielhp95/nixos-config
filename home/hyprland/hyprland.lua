@@ -874,6 +874,20 @@ hl.window_rule({
 	center = true,
 	size = "monitor_w*0.625 monitor_h*0.667",
 })
+-- handy-router's dictation editor (../handy.nix): nvim in a kitty window,
+-- where the dictation popup is (bottom of the monitor; the popup hides while
+-- it edits). Pinned, so it follows a workspace switch; not stay_focused, so
+-- the session can be looked at meanwhile.
+hl.window_rule({
+	name = "handy-router-edit",
+	match = { class = "^handy-router-edit$" },
+	float = true,
+	pin = true,
+	size = "monitor_w*0.6 monitor_h*0.34",
+	move = "monitor_w*0.2 monitor_h*0.63",
+	border_size = 0,
+	rounding = 8,
+})
 
 -- Opacity
 hl.window_rule({
