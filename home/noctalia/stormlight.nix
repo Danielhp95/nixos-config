@@ -18,7 +18,8 @@ let
 
   # noctalia's strings have no per-string override, so this is its asset
   # bundle as a symlink tree with en.json patched, used via
-  # NOCTALIA_ASSETS_DIR. Fails the build if upstream renames a key.
+  # NOCTALIA_APP_ASSETS_DIR (NOCTALIA_ASSETS_DIR before v5.6.0; the old name
+  # is silently ignored). Fails the build if upstream renames a key.
   stormlightAssets =
     pkgs.runCommandLocal "noctalia-assets-stormlight" { nativeBuildInputs = [ pkgs.jq ]; }
       ''
@@ -35,7 +36,7 @@ let
 in
 {
   systemd.user.services.noctalia.Service.Environment = [
-    "NOCTALIA_ASSETS_DIR=${stormlightAssets}"
+    "NOCTALIA_APP_ASSETS_DIR=${stormlightAssets}"
   ];
 
   # First low-battery warning; noctalia adds fixed 5% and 2% levels.

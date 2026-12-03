@@ -41,7 +41,7 @@ of `example.toml` between the two revs, and note the limitation in the report.
   the shell, palettes, idle and lockscreen behaviour. Its siblings hold the rest of the
   same settings tree: `bar.nix` (the bar layout and widgets), `plugins.nix` (the enabled
   plugins and what they need) and `stormlight.nix` (the patched asset bundle passed
-  through `NOCTALIA_ASSETS_DIR`).
+  through `NOCTALIA_APP_ASSETS_DIR`, named `NOCTALIA_ASSETS_DIR` before v5.6.0).
 - `home/noctalia/material.nix` — maps the repo palette to Noctalia's palette JSON roles; also
   used by the greeter.
 - `home/noctalia/dart-plugin/` — a local Luau plugin (`plugin.toml` declares `plugin_api`).
