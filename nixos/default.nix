@@ -94,6 +94,8 @@ in
   # with the dircolors default in every interactive shell.
   programs.zsh.enableLsColors = false;
   users.users.${user} = {
+    # No hashedPassword: the repo is public. users.mutableUsers keeps the one
+    # `passwd` set in /etc/shadow; a fresh install needs `passwd dani` once.
     shell = pkgs.zsh;
     isNormalUser = true;
     extraGroups = [
@@ -101,8 +103,10 @@ in
       "ydotool" # access to the ydotoold socket (keyboard-driven scrolling)
       "uinput" # /dev/uinput, for OpenWhispr's paste helper (nixos/desktop.nix)
     ];
-    hashedPassword = "$y$j9T$BS53tFZ/aYhulnHaIPdfV1$RgynhBpss3Mkz6Rliz3nn4KsTaQ9RI1mdB8qLb5OdxC";
   };
+
+  # Only wheel may run the sudo binary at all.
+  security.sudo.execWheelOnly = true;
 
   # system.stateVersion is per machine: hosts/<host>/default.nix.
 }

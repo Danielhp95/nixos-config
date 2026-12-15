@@ -48,7 +48,6 @@ in
 
     kernelParams = [
       "quiet"
-      "mitigations=off"
       # Physical offset of /var/lib/swapfile on the root fs, from
       # `filefrag -v /var/lib/swapfile` (first extent). Stable while the file
       # exists; re-read it if the swapfile is ever deleted or resized.

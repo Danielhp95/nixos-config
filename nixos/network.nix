@@ -38,11 +38,15 @@
 
   # Reached over the tailnet only: tailscale0 is a trusted interface
   # (./tailscale.nix), so the firewall stays shut to every other network. The
-  # module opens port 22 on all interfaces by default, and sshd still takes
-  # passwords.
+  # module opens port 22 on all interfaces by default. Keys only: the tailnet
+  # is shared, and a password prompt would be the only gate.
   services.openssh = {
     enable = true;
     openFirewall = false;
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+    };
   };
 
   # mDNS / `.local` resolution.
