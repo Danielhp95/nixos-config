@@ -598,6 +598,20 @@ hl.bind(
 	hl.dsp.exec_cmd(bin.find .. " --all-outputs"),
 	{ description = "Find text on every output and click it" }
 )
+-- Hints, as kitty's ctrl+shift+p chords: Super+P, then u / f copies a url / file
+-- path off the screen (wl-find --type ... --copy). Super+P, not ctrl+shift+p: a
+-- global bind would take that chord from kitty. "reset": a key leaves the submap.
+hl.bind(mod .. " + P", hl.dsp.submap("hints"), { description = "Hints: copy a url (u) or file path (f) from the screen" })
+hl.define_submap("hints", "reset", function()
+	for key, hint in pairs({ u = "url", f = "path" }) do
+		hl.bind(
+			key,
+			hl.dsp.exec_cmd(bin.find .. " --type " .. hint .. " --copy"),
+			{ description = "Hints: copy a " .. hint .. " from the screen" }
+		)
+	end
+	hl.bind("escape", hl.dsp.submap("reset"), { description = "Leave the hints submap" })
+end)
 -- Volume / Brightness. The media keys arrive as bare XF86 keysyms (FN is
 -- resolved in keyboard firmware), so they take no modifier; `locked` keeps them
 -- working on the lock screen.
