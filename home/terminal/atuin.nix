@@ -32,6 +32,14 @@ in
       ai = {
         enabled = true;
       };
+      # Capture coding-agent threads (needs the daemon) for `atuin resume`.
+      # Past ones: `atuin threads import`.
+      threads.capture = true;
+      # Ctrl-R on a line ending in && or | appends the pick instead of replacing it.
+      command_chaining = true;
+      # Record command output (`atuin output search`). Needs the PTY proxy,
+      # which the zsh block below starts; `pty_proxy.enabled` stays unset.
+      output.enabled = true;
       # Ctrl-R opens filtered to the current git repo (Ctrl-R cycles out).
       workspaces = true;
       # No theme on purpose: atuin's built-in colours beat an Ember one.
