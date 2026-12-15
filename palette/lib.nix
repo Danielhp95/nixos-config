@@ -217,7 +217,10 @@ let
     primary = "accent";
     secondary = "gold";
     tertiary = "sage";
-    hover = "accentBright";
+    # A different hue from primary: noctalia fills a hovered workspace pill
+    # with it, and accentBright beside the focused (primary) pill read as a
+    # second focused one.
+    hover = "mauve";
   };
 
   # meta.slug is the file's name and meta.light.{name,slug} follow from
