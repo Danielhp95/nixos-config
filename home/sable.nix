@@ -56,6 +56,11 @@ let
         --arb-c-${kind}-style: italic;
         --arb-vp-${kind}-style: italic;
       '';
+      # Sender names: hash % 8 picks one (identity-color.ts). Unset, Sable falls
+      # back to five roles, so one name in five came out in the error red.
+      senders = [ "accent" "gold" "sage" "mauveBright" "steel" "oliveBright" "mauve" "fgSoft" ];
+      senderCss = lib.concatImapStrings (i: n: "--mx-uc-${toString i}: ${slot n};\n") senders;
+
       # The text on a filled accent-coloured control: the deepest background in
       # the dark half, the page background in the light half.
       onMain = if kind == "dark" then s.bgDeep else s.bg;
@@ -122,6 +127,7 @@ let
         ${role "warn" s.gold s.goldBright}
         ${role "crit" s.error (mix s.error s.fg 15)}
         ${syntaxCss}
+        ${senderCss}
         --focus-ring: ${mix s.accent "transparent" 50};
         --shadow-color: rgb(0 0 0 / 40%);
         --overlay: ${mix s.bgDeep "transparent" 15};
