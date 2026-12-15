@@ -4,9 +4,13 @@ Poller service (entry "poller" of dani/dart): the only entry that runs `dart run
 filter`. Widgets get one VM per output, so the one poll loop lives here.
 
 Publishes over noctalia.state:
-  "runs"        slimmed run list (fields: slim.nu)
+  "runs"        the active runs (default query, whatever the filter; fields:
+                slim.nu): the badge, the toasts and the unfiltered panel
+  "filtered_runs" { filter, runs, error } for the panel's filter bar, nil
+                with no filter. Its own query, so a filter never narrows the
+                badge or freezes the transition baseline
   "pinned_runs" rows of the pinned runs, in pin order (same fields)
-  "error"       user-facing error string, nil when healthy
+  "error"       user-facing error string from the default query, nil when healthy
   "busy"        true while a poll is in flight
   "fetched_at"  unix seconds of the last successful poll
 
@@ -58,6 +62,10 @@ local STATES = table.concat({
 	"resume_requested_manual",
 	"cancel_requested",
 	"canceling",
+	-- Short-lived steps before error/success: listed so a run stays counted
+	-- until it lands, and its toast says where it landed.
+	"erroring",
+	"succeeding",
 }, ",")
 
 -- Verbatim `dart run filter` args published by the panel's filter bar, or nil
@@ -88,23 +96,22 @@ local function slimmed(args)
 	return argv
 end
 
--- A custom filter replaces the default states query but stays scoped to the
--- user: --username-ss/--limit come first so a user-supplied value wins (click
--- keeps an option's last occurrence).
-local function listArgv()
+-- The default query: the user's active runs.
+local function activeArgv()
+	return slimmed({ "--username-ss", USER, "--limit", tostring(LIMIT), "--states", STATES, "--detailed" })
+end
+
+-- A custom filter replaces the states but stays scoped to the user:
+-- --username-ss/--limit come first so a user-supplied value wins (click keeps
+-- an option's last occurrence).
+local function filterArgv(custom)
+	local words, splitErr = common.splitWords(custom)
+	if not words then
+		return nil, splitErr
+	end
 	local args = { "--username-ss", USER, "--limit", tostring(LIMIT) }
-	local custom = customFilter()
-	if custom then
-		local words, splitErr = common.splitWords(custom)
-		if not words then
-			return nil, splitErr
-		end
-		for _, word in ipairs(words) do
-			args[#args + 1] = word
-		end
-	else
-		args[#args + 1] = "--states"
-		args[#args + 1] = STATES
+	for _, word in ipairs(words) do
+		args[#args + 1] = word
 	end
 	args[#args + 1] = "--detailed"
 	return slimmed(args)
@@ -366,11 +373,10 @@ local function refreshPinned(runs)
 	end, 20000)
 end
 
--- Interpret one poll result and publish it.
-local function handleResult(res, diffable)
+-- One query result -> the run rows, or nil plus a user-facing error.
+local function decodeResult(res)
 	if res.timedOut then
-		noctalia.state.set("error", "dart timed out - auth may be stale; run `dart login` in a terminal")
-		return
+		return nil, "dart timed out - auth may be stale; run `dart login` in a terminal"
 	end
 	if res.exitCode ~= 0 then
 		local hint = ""
@@ -381,12 +387,20 @@ local function handleResult(res, diffable)
 		then
 			hint = " - run `dart login` in a terminal"
 		end
-		noctalia.state.set("error", ("dart exited %d%s\n%s"):format(res.exitCode, hint, res.stderr:sub(-300)))
-		return
+		return nil, ("dart exited %d%s\n%s"):format(res.exitCode, hint, res.stderr:sub(-300))
 	end
 	local runs, err = noctalia.json.decode(res.stdout)
 	if type(runs) ~= "table" then
-		noctalia.state.set("error", "bad JSON from dart: " .. tostring(err))
+		return nil, "bad JSON from dart: " .. tostring(err)
+	end
+	return runs
+end
+
+-- The default query's result: the badge's runs and the transition baseline.
+local function handleActive(res)
+	local runs, err = decodeResult(res)
+	if not runs then
+		noctalia.state.set("error", err)
 		return
 	end
 	noctalia.state.set("error", nil)
@@ -394,51 +408,84 @@ local function handleResult(res, diffable)
 	noctalia.state.set("fetched_at", os.time())
 	lastRuns = runs
 	refreshPinned(runs)
-	if diffable then
-		diffAndNotify(runs)
-	end
+	diffAndNotify(runs)
+end
+
+-- The filter query's result, tagged with its filter text: the panel ignores
+-- one that a newer filter has overtaken.
+local function handleFiltered(filter, res)
+	local runs, err = decodeResult(res)
+	noctalia.state.set("filtered_runs", { filter = filter, runs = runs or {}, error = err })
 end
 
 local isPolling = false
 local pendingRefresh = false -- a refresh asked for mid-poll runs right after
 local refresh -- fwd decl: the completion callback re-invokes it
 
+-- Each poll runs the default query, plus the filter's query alongside it
+-- while the panel has one; "busy" spans both.
 refresh = function()
 	if isPolling then
 		-- Queue, don't drop: the in-flight result may be for a stale query.
 		pendingRefresh = true
 		return
 	end
-	local argv, argvErr = listArgv()
-	if not argv then
-		noctalia.state.set("error", "bad dart filter: " .. tostring(argvErr))
-		return
-	end
 	isPolling = true
 	noctalia.state.set("busy", true)
-	-- Only the default query is diffable (under a filter, "missing" means
-	-- "filtered out"); read at poll start so a filter typed mid-poll counts.
-	local diffable = customFilter() == nil
-	-- 20s: far above the ~1.5s p50, far below a stale token's 120s hang. On
-	-- timeout the process group is killed and the `dart login` hint shows.
-	local ok = noctalia.runAsync(argv, function(res)
+	-- Starts at 1 so a callback can't finish the poll before both are launched.
+	local outstanding = 1
+	local function settle()
+		outstanding -= 1
+		if outstanding > 0 then
+			return
+		end
 		isPolling = false
 		noctalia.state.set("busy", false)
-		handleResult(res, diffable)
 		if pendingRefresh then
 			pendingRefresh = false
 			refresh()
 		end
-	end, 20000)
-	if not ok then -- async-command slots exhausted; retry on the next tick
-		isPolling = false
-		noctalia.state.set("busy", false)
 	end
+	-- 20s: far above the ~1.5s p50, far below a stale token's 120s hang. On
+	-- timeout the process group is killed and the `dart login` hint shows. A
+	-- refused spawn (async slots exhausted) retries on the next tick.
+	local function launch(argv, handle)
+		if noctalia.runAsync(argv, function(res)
+			handle(res)
+			settle()
+		end, 20000) then
+			outstanding += 1
+		end
+	end
+
+	launch(activeArgv(), handleActive)
+	-- Read at poll start so a filter typed mid-poll gets its own re-poll.
+	local custom = customFilter()
+	if custom then
+		local argv, argvErr = filterArgv(custom)
+		if argv then
+			launch(argv, function(res)
+				handleFiltered(custom, res)
+			end)
+		else
+			noctalia.state.set("filtered_runs", { filter = custom, runs = {}, error = "bad dart filter: " .. tostring(argvErr) })
+		end
+	else
+		noctalia.state.set("filtered_runs", nil)
+	end
+	settle()
 end
 
 -- update() is the only timer; isPolling keeps ticks from overlapping a slow poll.
 noctalia.setUpdateInterval(POLL * 1000)
 function update()
+	refresh()
+end
+
+-- After a wake-up (API 48) the list is up to POLL seconds stale: poll now. The
+-- network may still be coming up, so a failure here just shows the error until
+-- the next tick. A poll caught by the suspend queues behind its own timeout.
+function onResume()
 	refresh()
 end
 

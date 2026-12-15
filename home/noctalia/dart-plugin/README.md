@@ -17,7 +17,9 @@ tooltip, `!` on CLI errors. Click toggles the panel.
   an info line (commit, clusters, last state change) and the actions.
 - Open the run page in `$BROWSER`, or copy its id, URL or commit.
 - **Filter bar**: free-form `dart run filter` args (`--tag-ss expt=foo --states
-  success`), kept scoped to `--username-ss`/`--limit` unless overridden. Quote
+  success`), kept scoped to `--username-ss`/`--limit` unless overridden. The
+  filter only narrows the panel's list: it runs as a second query, so the
+  badge, the header counts and the toasts always follow your active runs. Quote
   as in a shell, but no shell runs the text: `$`, `;` and `|` are plain
   characters. A tag chip searches for its tag; an empty filter shows your
   active runs.
@@ -43,7 +45,8 @@ page; the panel's bell button mutes them at once.
 
 ```
 service.luau  ──  dart run filter … --detailed | slim.nu  ──▶  noctalia.state
-   ▲    (singleton poller; every 2 min + on demand)      "runs"/"error"/"busy"
+   ▲    (singleton poller; every 2 min + on demand)      "runs"/"filtered_runs"/
+   │    (active query, + the filter's query if set)      "error"/"busy"
    │                                                        │  state.watch
    │ state.watch("command", {op="refresh"})                 ▼
 panel.luau  (renders cards; runs mutations itself)      widget.luau  (badge)
@@ -52,7 +55,8 @@ panel.luau  (renders cards; runs mutations itself)      widget.luau  (badge)
 - `plugin.toml`: entries, panel geometry, settings.
 - `common.luau`: the run-page URL, the run-id guard, the refresh request, and
   the shell-style word splitter behind the filter bar and `$BROWSER`.
-- `service.luau`: the only place `dart run filter` runs; publishes state,
+- `service.luau`: the only place `dart run filter` runs (the active query
+  every poll, the panel's filter alongside it); publishes state,
   raises the toasts, and keeps the pinned runs' rows fresh (one extra `--id-ss`
   query per poll, only for pins the list did not return).
 - `panel.luau`: all interactive UI; runs the mutations, then requests a re-poll.

@@ -15,8 +15,10 @@ Hand-written from the C++ bindings, since noctalia ships no definitions:
   src/shell/**/plugin_*.cpp          the hooks noctalia calls back into
   docs/plugin-api.json               which plugin_api level introduced what
 Last checked against noctalia d6607b4 (2026-09-08, plugin API 30); levels 31
-and 32 added from e639a87 (2026-10-03) and 33 from 53b2e4c (2026-10-12), the
-rest not re-read. Re-check after a version bump; a stale entry here type-checks
+and 32 added from e639a87 (2026-10-03) and 33 from 53b2e4c (2026-10-12);
+notify options / openPath / revealPath (56) and the service sleep hooks (48)
+from v5.7.0 7834133 (2026-12-11), whose API is 60. Levels 34-60 otherwise not
+read in. Re-check after a version bump; a stale entry here type-checks
 clean and then fails at runtime.
 
 All the globals are registered for every entry kind, so they are all declared
@@ -28,6 +30,12 @@ barWidget.* from a service entry type-checks and silently does nothing.
 
 -- Callback arg of noctalia.runAsync. stdout/stderr are truncated at 1 MiB, with
 -- the matching *Truncated flag set.
+export type NotifyOptions = {
+	actions: { { id: string, label: string } },
+	onAction: string,
+	context: (string | number | boolean)?,
+}
+
 export type RunResult = {
 	exitCode: number,
 	stdout: string,
@@ -238,9 +246,15 @@ declare noctalia: {
 	-- Settings window at this plugin's own page; no id, so a plugin can only
 	-- open itself (API 15).
 	openSettings: () -> (),
-	-- No actions: a plugin cannot make these toasts clickable.
-	notify: (title: string, body: string?) -> (),
-	notifyError: (title: string, body: string?) -> (),
+	-- options (API 56): up to 6 buttons, toast-only (gone once the toast is);
+	-- id "default" is a body click. onAction names a global called as
+	-- onAction(id, context). No icon option: plugin toasts carry noctalia's.
+	notify: (title: string, body: string?, options: NotifyOptions?) -> (),
+	notifyError: (title: string, body: string?, options: NotifyOptions?) -> (),
+	-- Default application / file manager (API 56); inside an onAction handler
+	-- they pass the click's activation token on.
+	openPath: (path: string) -> (),
+	revealPath: (path: string) -> (),
 	copyToClipboard: (text: string, mimeType: string) -> boolean,
 	clipboardText: () -> string?,
 	-- Raises on a hex that is not exactly "#RRGGBB". The callback gets nil if
@@ -542,6 +556,7 @@ NUMBER / BOOLEAN below are real Luau values. A hook overrunning its time budget
     onEnable()               explicit enable only, not ordinary startup (API 17)
     onConfigChanged()        a setting changed; without it the service restarts
     onOutputsChanged()
+    onSuspend(), onResume()  logind sleep / wake (API 48); onSuspend best effort
 
 Handlers named by (or passed as) a ui callback prop:
     onClick/onRightClick/onDragEnd  ("", "")

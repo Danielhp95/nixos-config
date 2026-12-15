@@ -4,9 +4,10 @@ id = "dani/dart"
 name = "DART Runs"
 version = "0.1.0"
 # noctalia loads a plugin only while plugin_api is inside its supported range
-# (3..32 in 5.2.0). The code needs 28 (panel.openContextMenu; also 9 closure
-# props, 19 formatTime UTC, 22 require, 24 argv runAsync).
-plugin_api = 30
+# (3..60 in 5.7.0). The code needs 48 (service onResume; also 9 closure props,
+# 19 formatTime UTC, 22 require, 24 argv runAsync, 28 panel.openContextMenu,
+# 33 scroll revealKey).
+plugin_api = 60
 author = "dani"
 license = "MIT"
 icon = "target-arrow" # catalog glyph only; the bar shows assets/dart-logo.png

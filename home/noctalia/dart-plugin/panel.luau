@@ -6,8 +6,8 @@ the full tags, an info line, the description, a tag editor and the actions.
 Right-clicking any header button opens the same actions as a context menu.
 Pinned runs lead the list on a lighter card and stay there under any filter.
 
-Data: service.luau polls and publishes "runs"/"pinned_runs"/"error"/"busy"
-over noctalia.state; the panel only requests refreshes and publishes the
+Data: service.luau polls and publishes "runs" (active)/"filtered_runs"/
+"pinned_runs"/"error"/"busy" over noctalia.state; the panel only requests refreshes and publishes the
 "pinned" ids. Mutations (run and tag actions) run here via noctalia.runAsync,
 then request a refresh.
 
@@ -77,7 +77,9 @@ local CANCELABLE = {
 -- ═══════════════════════════════════════════════════════════ view state ═══
 
 -- Mirrors of the service's published state (watchers at the bottom).
-local runs = noctalia.state.get("runs") or {}
+local activeRuns = noctalia.state.get("runs") or {} -- the default query, never filtered
+local filtered = noctalia.state.get("filtered_runs") -- { filter, runs, error } or nil
+local runs = activeRuns -- the list on screen: activeRuns, or the filter's runs (syncRuns)
 local err = noctalia.state.get("error")
 local busy = noctalia.state.get("busy") or false
 local muted = noctalia.state.get("muted") and true or false
@@ -118,6 +120,25 @@ end
 
 setPins(noctalia.state.get("pinned"))
 setPinnedRows(noctalia.state.get("pinned_runs"))
+
+-- Under a filter, the list is that filter's result once the service has one
+-- (nil until then: "Loading"); a result for an older filter text is ignored.
+local function currentFiltered()
+	if customFilter and type(filtered) == "table" and filtered.filter == customFilter then
+		return filtered
+	end
+	return nil
+end
+
+local function syncRuns()
+	if customFilter then
+		local f = currentFiltered()
+		runs = f and f.runs or {}
+	else
+		runs = activeRuns
+	end
+end
+syncRuns()
 
 local render -- fwd decl; defined in the render section
 
@@ -234,6 +255,7 @@ local function applyFilter(text)
 	end
 	customFilter = text ~= "" and text or nil
 	filterDraft = text
+	syncRuns()
 	noctalia.state.set("custom_filter", customFilter)
 	requestRefresh()
 	render()
@@ -935,13 +957,19 @@ local function filterBar()
 end
 
 local function headerBar()
+	-- Counts come from the active runs whatever the filter; a filter adds its
+	-- match count in front.
 	local running = 0
-	for _, r in ipairs(runs) do
+	for _, r in ipairs(activeRuns) do
 		if r.state == "running" then
 			running += 1
 		end
 	end
-	local subtitle = #runs > 0 and (#runs .. " active · " .. running .. " running") or ""
+	local subtitle = #activeRuns .. " active · " .. running .. " running"
+	if customFilter then
+		local f = currentFiltered()
+		subtitle = (f and (#f.runs .. " match") or "matching...") .. " · " .. subtitle
+	end
 	return ui.row({ align = "center", gap = 10 }, {
 		ui.glyph({ name = "target-arrow", size = 20, color = "primary" }),
 		ui.label({ text = "DART runs", fontSize = 16, fontWeight = "bold", color = "on_surface" }),
@@ -973,12 +1001,17 @@ render = function()
 	end
 
 	local body
-	if err then
+	local f = currentFiltered()
+	local shownErr = err
+	if customFilter and f and f.error then
+		shownErr = f.error -- the filter's own failure; a healthy badge says nothing of it
+	end
+	if shownErr then
 		body = centered({
 			ui.glyph({ name = "alert-triangle", size = 40, color = "error" }),
 			ui.label({ text = "dart CLI error", color = "error", fontWeight = "bold", fontSize = 15 }),
 			ui.label({
-				text = err,
+				text = shownErr,
 				color = "on_surface_variant",
 				fontSize = 12,
 				maxLines = 8,
@@ -1005,7 +1038,8 @@ render = function()
 				cards[#cards + 1] = runCard(run)
 			end
 		end
-		local empty = busy and "Loading runs..." or (customFilter and "No runs match the filter" or "No active runs")
+		local loading = busy or (customFilter and not f)
+		local empty = loading and "Loading runs..." or (customFilter and "No runs match the filter" or "No active runs")
 		if #cards == 0 and #rest == 0 then
 			body = centered({
 				ui.glyph({ name = "target-arrow", size = 40, color = "on_surface_variant/0.6" }),
@@ -1020,7 +1054,14 @@ render = function()
 			if hidden > 0 then
 				cards[#cards + 1] = noteRow("+" .. hidden .. " more · narrow with the filter")
 			end
-			body = ui.scroll({ flexGrow = 1, gap = 8 }, cards)
+			-- Scroll a newly expanded card fully into view (API 33): reveal
+			-- re-applies only when the key changes, so a re-poll never undoes
+			-- the user's own scrolling.
+			body = ui.scroll({
+				flexGrow = 1,
+				gap = 8,
+				revealKey = expandedId and ("run-" .. expandedId) or nil,
+			}, cards)
 		end
 	end
 
@@ -1034,7 +1075,13 @@ end
 -- ═══════════════════════════ state subscriptions & host entry points ═══
 
 noctalia.state.watch("runs", function(v)
-	runs = v or {}
+	activeRuns = v or {}
+	syncRuns()
+	render()
+end)
+noctalia.state.watch("filtered_runs", function(v)
+	filtered = v
+	syncRuns()
 	render()
 end)
 noctalia.state.watch("error", function(v)
