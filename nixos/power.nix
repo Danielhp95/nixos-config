@@ -38,12 +38,12 @@ _: {
       RUNTIME_PM_ENABLE = "01:00.1";
       USB_AUTOSUSPEND = 1;
 
-      # NOTE: I'm not going to keep this for long anyway
-      # Battery care: stop at 85%, resume charging below 80%. TLP owns the
-      # thresholds (UPower's own charge limit stays off). Before a trip,
-      # `tlp fullcharge` charges to 100% once.
-      # START_CHARGE_THRESH_BAT0 = 80;
-      # STOP_CHARGE_THRESH_BAT0 = 85;
+      # No charge limit: charge to 100%. The thresholds live in the EC and
+      # survive reboots, and TLP leaves unset ones alone, so 0/100 (TLP's
+      # "factory default") is written explicitly to clear the old 80/85 cap.
+      # For battery care again: START = 80, STOP = 85.
+      START_CHARGE_THRESH_BAT0 = 0;
+      STOP_CHARGE_THRESH_BAT0 = 100;
     };
   };
 
