@@ -3,7 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    stable.url = "github:nixos/nixpkgs/nixos-26.05";
+    stable.url = "github:nixos/nixpkgs/nixos-26.11";
 
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
@@ -15,16 +15,9 @@
     nix-index-database.url = "github:nix-community/nix-index-database";
     nix-index-database.inputs.nixpkgs.follows = "nixpkgs";
 
-    # On the release branch: unstable's cargoSetupHook (2026-11) links crates
-    # against system C libraries, and omnibin's package lists no SQLite for its
-    # rusqlite (`cannot find -lsqlite3`). Back to "nixpkgs" once upstream builds
-    # there, at the latest when stable moves to 26.11.
+    # Only its source is used: pkgs/overlay.nix builds it from our nixpkgs.
     omnibin.url = "github:fzakaria/omnibin";
-    omnibin.inputs.nixpkgs.follows = "stable";
-
-    # Any nixpkgs release, date or commit on demand: (pkgs.multiverse.at "25.05").<name>
-    # (pkgs/overlay.nix).
-    multiverse.url = "github:fzakaria/nixpkgs-multiverse";
+    omnibin.inputs.nixpkgs.follows = "nixpkgs";
 
     # hy3 builds against Hyprland's headers: pin both revs and move them
     # together, to a Hyprland rev hy3 supports. Hyprland stays a git fetch: it
@@ -33,19 +26,12 @@
     hyprland = {
       type = "git";
       url = "https://github.com/hyprwm/Hyprland";
-      rev = "900c2a3ef54413576cf31da20dd566303319be80";
+      rev = "289e195da8428929037bb4de75e394ff3b2d7a4e";
       submodules = true;
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    hy3.url = "github:outfoxxed/hy3/4c0199b42967b3511e3520b75cfa1f6411fb7e87";
+    hy3.url = "github:outfoxxed/hy3/247af9b137b6afa23fe99f884160b81e55c6f0fd";
     hy3.inputs.hyprland.follows = "hyprland";
-    # A git fetch: a GitHub tarball leaves out its hyprland-protocols submodule.
-    hyprland-preview-share-picker = {
-      type = "git";
-      url = "https://github.com/WhySoBad/hyprland-preview-share-picker";
-      submodules = true;
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     noctalia.url = "github:noctalia-dev/noctalia";
     noctalia.inputs.nixpkgs.follows = "nixpkgs";
 
@@ -57,9 +43,9 @@
     spicetify-nix.inputs.nixpkgs.follows = "nixpkgs";
     claude-code.url = "github:sadjow/claude-code-nix";
     claude-code.inputs.nixpkgs.follows = "nixpkgs";
-    # Pinned: upstream is beta and pins a vendorHash, so an update that changes
-    # go.mod without bumping it fails to build. Re-pin the previous rev then.
-    # iris.url = "github:versenilvis/IRIS/96597b495b2aba305b0687e9460b06fab0a44208";
+    # Upstream is beta and pins a vendorHash: an update that changes go.mod
+    # without bumping it fails to build. Pin the last good rev here then
+    # ("github:versenilvis/IRIS/<rev>").
     iris.url = "github:versenilvis/IRIS";
     iris.inputs.nixpkgs.follows = "nixpkgs";
 
@@ -90,9 +76,6 @@
 
     penguin-mail.url = "github:c9dev/penguin-mail/v1.0.12";
     penguin-mail.inputs.nixpkgs.follows = "nixpkgs";
-    # Terminal torrent search and download client.
-    tork.url = "github:melqtx/tork";
-    tork.inputs.nixpkgs.follows = "nixpkgs";
     caracole.url = "github:Danielhp95/caracole";
     # Super+/ (home/hyprland): the package and its Home Manager module.
     wl-find.url = "github:Danielhp95/wl-find";

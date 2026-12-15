@@ -32,10 +32,11 @@ let
       ### Ctrl-J / Ctrl-K: move down/up the list, as in nvim, tv and fzf #######
       # Not navigate-up/down: one key per direction (the arrows would go), no
       # paste guard, and with the menu closed it would swallow zsh's
-      # accept-line/kill-line. Hence the IsVisible and bracketed-paste guards;
-      # with no menu, 0x0a falls through as Enter and 0x0b to the pty.
+      # accept-line/kill-line. Hence the IsVisible guard; with no menu, 0x0a
+      # falls through as Enter and 0x0b to the pty. No paste guard needed:
+      # upstream swallows bracketed pastes before this point in the loop.
       substituteInPlace root/wrapper.go \
-        --replace-fail 'var isNavUp, isNavDown bool' 'if overlay.IsVisible() && !inBracketedPaste && (b == 0x0b || b == 0x0a) { navDir := "down"; if b == 0x0b { navDir = "up" }; handleNavKey(navDir); continue }; var isNavUp, isNavDown bool'
+        --replace-fail 'var isNavUp, isNavDown bool' 'if overlay.IsVisible() && (b == 0x0b || b == 0x0a) { navDir := "down"; if b == 0x0b { navDir = "up" }; handleNavKey(navDir); continue }; var isNavUp, isNavDown bool'
     '';
   });
 in
@@ -96,6 +97,9 @@ in
 
       # Empty: IRIS finds atuin's default $XDG_DATA_HOME/atuin/history.db.
       atuin-db-path = "";
+
+      # History mode also lists spec suggestions (upstream's default, spelled out).
+      spec-in-history = true;
 
       # Runs `<binary> __complete` for commands without a spec, but only on
       # binaries whose Go build info imports spf13/cobra (setsid, 300ms timeout).
@@ -200,19 +204,24 @@ in
         # close its quotes and parens a second time.
         AUTOPAIR_INHIBIT_INIT=1
 
-        # The hook half of `iris init zsh` (root/init.go), minus its autostart;
+        # The hook half of `iris init zsh` (cli/init.go), minus its autostart;
         # re-diff it on upstream bumps. IRIS_LINE carries the cursor offset
         # with the buffer (mid-line completion needs both), IRIS_CWD keeps
         # IRIS's path completions and tmux's pane_current_path following `cd`,
         # and the IRIS_CMD_STOP exit code feeds the retry-last-failure hint.
         _iris_send_lbuffer() { print -u $IRIS_FD -N -r -- "IRIS_LINE:''${#LBUFFER}:$BUFFER" 2>/dev/null }
         _iris_sync_cwd()     { print -u $IRIS_FD -N -r -- "IRIS_CWD:$PWD" 2>/dev/null }
+        _iris_send_shell()   { print -u $IRIS_FD -N -r -- "IRIS_SHELL:zsh:$$" 2>/dev/null }
         _iris_precmd()       {
           local iris_exit_code=$?
+          _iris_send_shell
           _iris_sync_cwd
           print -u $IRIS_FD -N -r -- "IRIS_CMD_STOP:$iris_exit_code" 2>/dev/null
         }
-        _iris_preexec()      { print -u $IRIS_FD -N -r -- "IRIS_CMD_START" 2>/dev/null }
+        # $1 is the line as typed: IRIS records it rather than its own
+        # alias-expanded copy.
+        _iris_preexec()      { print -u $IRIS_FD -N -r -- "IRIS_CMD_START:$1" 2>/dev/null }
+        _iris_send_shell
 
         autoload -Uz add-zle-hook-widget add-zsh-hook
         add-zle-hook-widget line-pre-redraw _iris_send_lbuffer

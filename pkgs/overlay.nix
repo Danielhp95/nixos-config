@@ -8,8 +8,27 @@ let
 in
 {
   inherit (inputs.iris.packages.${system}) iris;
-  inherit (inputs.omnibin.packages.${system}) omnibin omnibin-shell;
-  inherit (inputs.tork.packages.${system}) tork;
+  # omnibin's own nix files, built from this package set. Its package lists no
+  # SQLite, and cargoSetupHook (unstable and 26.11 alike) now forces rusqlite
+  # onto the system library: keep the bundled copy, as upstream intends.
+  omnibin =
+    let
+      src = inputs.omnibin;
+      pkgs = final // {
+        rustPlatform = final.rustPlatform // {
+          buildRustPackage =
+            args: final.rustPlatform.buildRustPackage (args // { dontCargoUseSystemLibs = true; });
+        };
+      };
+    in
+    import "${src}/nix/omnibin.nix" {
+      inherit pkgs;
+      inherit (import "${src}/nix/data.nix" { inherit pkgs system; }) database;
+    };
+  omnibin-shell = import "${inputs.omnibin}/nix/omnibin-shell.nix" {
+    pkgs = final;
+    inherit (final) omnibin;
+  };
   # The GRUB theme (hosts/lenovo/hardware.nix) and the Firefox start page
   # (home/firefox/firefox-start-page-wanderer); also flake packages and checks.
   grub-theme = final.callPackage ./grub-theme/package.nix { };
@@ -61,17 +80,12 @@ in
   # patch stops applying: delete it and this override.
   # Hyprland 6170b35 dropped hyprlang from its dependencies, but hy3 still
   # includes <hyprlang.hpp>: add it back until hy3 drops the include.
-  hy3 = (inputs.hy3.packages.${system}.hy3.override { inherit hyprland; }).overrideAttrs (old: {
+  # hy3 is already built against this Hyprland: its input follows ours.
+  hy3 = inputs.hy3.packages.${system}.hy3.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [ ../home/hyprland/hy3-follow-without-node.patch ];
     buildInputs = (old.buildInputs or [ ]) ++ [ final.hyprlang ];
   });
   inherit (inputs.hyprland.packages.${system}) xdg-desktop-portal-hyprland;
   # Patched; each body sits beside the configuration that depends on it.
   wl-kbptr = final.callPackage ../home/hyprland/wl-kbptr/package.nix { inherit (prev) wl-kbptr; };
-  hyprland-preview-share-picker = inputs.hyprland-preview-share-picker.packages.${system}.default;
-  # nixos-unstable at a date or commit: (pkgs.multiverse.at "2026-10-02").<name>.
-  multiverse = inputs.multiverse.lib.mkMultiverse {
-    inherit (final.stdenv.hostPlatform) system;
-    config.allowUnfree = true;
-  };
 }
