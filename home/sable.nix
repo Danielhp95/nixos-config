@@ -35,31 +35,115 @@ let
       # Each tag needs its own variable: arborium never falls back to a parent.
       bright = n: if kind == "light" then "${n}Bright" else n;
       syntax = {
-        mauveBright = [ "k" "kc" "ko" "kd" "ke" "kf" "ki" "kp" "kr" "kt" "ky" "km" "dr" "in" "sc" "rp" "cn" "ex" "pp" "tg" "vp" ];
-        ${bright "accent"} = [ "f" "fm" "fc" "fd" "cr" "tt" ];
-        ${bright "steel"} = [ "fb" "vb" "cb" "at" "ns" "m" "tu" "tr" ];
-        ${bright "gold"} = [ "t" "tb" "tq" "tf" "l" ];
-        sage = [ "co" "n" "se" "cs" "ss" "rx" "sp" ];
-        olive = [ "s" "ch" "tl" "da" ];
+        mauveBright = [
+          "k"
+          "kc"
+          "ko"
+          "kd"
+          "ke"
+          "kf"
+          "ki"
+          "kp"
+          "kr"
+          "kt"
+          "ky"
+          "km"
+          "dr"
+          "in"
+          "sc"
+          "rp"
+          "cn"
+          "ex"
+          "pp"
+          "tg"
+          "vp"
+        ];
+        ${bright "accent"} = [
+          "f"
+          "fm"
+          "fc"
+          "fd"
+          "cr"
+          "tt"
+        ];
+        ${bright "steel"} = [
+          "fb"
+          "vb"
+          "cb"
+          "at"
+          "ns"
+          "m"
+          "tu"
+          "tr"
+        ];
+        ${bright "gold"} = [
+          "t"
+          "tb"
+          "tq"
+          "tf"
+          "l"
+        ];
+        sage = [
+          "co"
+          "n"
+          "se"
+          "cs"
+          "ss"
+          "rx"
+          "sp"
+        ];
+        olive = [
+          "s"
+          "ch"
+          "tl"
+          "da"
+        ];
         # Comments: muted on dark; on light muted is under 3.5:1, so fgDim.
         muted = lib.optional (kind == "dark") "c";
-        fgDim = [ "cd" "p" "pb" "pd" "ps" "o" "td" ] ++ lib.optional (kind == "light") "c";
+        fgDim = [
+          "cd"
+          "p"
+          "pb"
+          "pd"
+          "ps"
+          "o"
+          "td"
+        ]
+        ++ lib.optional (kind == "light") "c";
         fgSoft = [ "v" ];
-        fg = [ "vm" "pr" "eb" ];
-        error = [ "dd" "er" "te" ];
+        fg = [
+          "vm"
+          "pr"
+          "eb"
+        ];
+        error = [
+          "dd"
+          "er"
+          "te"
+        ];
       };
-      syntaxCss = lib.concatStrings (
-        lib.mapAttrsToList (
-          n: tags: lib.concatMapStrings (t: "--arb-${t}-${kind}: ${slot n};\n") tags
-        ) syntax
-      )
-      + ''
-        --arb-c-${kind}-style: italic;
-        --arb-vp-${kind}-style: italic;
-      '';
+      syntaxCss =
+        lib.concatStrings (
+          lib.mapAttrsToList (
+            n: tags: lib.concatMapStrings (t: "--arb-${t}-${kind}: ${slot n};\n") tags
+          ) syntax
+        )
+        + ''
+          --arb-c-${kind}-style: italic;
+          --arb-vp-${kind}-style: italic;
+        '';
       # Sender names: hash % 8 picks one (identity-color.ts). Unset, Sable falls
       # back to five roles, so one name in five came out in the error red.
-      senders = [ "accent" "gold" "sage" "mauveBright" "steel" "oliveBright" "sageBright" "fgSoft" ];
+      senders = [
+        "accent"
+        "gold"
+        "sage"
+        "mauveBright"
+        "steel"
+        "oliveBright"
+        "sageBright"
+        "fgSoft"
+      ];
       senderCss = lib.concatImapStrings (i: n: "--mx-uc-${toString i}: ${slot n};\n") senders;
 
       # The text on a filled accent-coloured control: the deepest background in
@@ -68,7 +152,21 @@ let
       # A role Sable draws filled (main) and tinted (container), from one colour.
       # Container tints: how much of the hue goes into bg. On dark, 22% left
       # only grey-khaki (chroma ~0.03); 30% reads as the hue. Light was fine.
-      tint = if kind == "dark" then [ 30 36 42 55 ] else [ 22 28 34 45 ];
+      tint =
+        if kind == "dark" then
+          [
+            30
+            36
+            42
+            55
+          ]
+        else
+          [
+            22
+            28
+            34
+            45
+          ];
       at = lib.elemAt tint;
       role = name: main: hover: ''
         --${name}-main: ${main};

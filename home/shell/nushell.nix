@@ -14,10 +14,12 @@ let
     lib.hm.nushell.mkNushellInline "{ ${
       lib.concatStringsSep ", " (lib.mapAttrsToList (k: v: "${k}: \"${v}\"") attrs)
     } }";
-  bold = fg: style {
-    inherit fg;
-    attr = "b";
-  };
+  bold =
+    fg:
+    style {
+      inherit fg;
+      attr = "b";
+    };
 in
 {
   # home-manager's snippet runs `$env.GPG_TTY = (tty)` unguarded, which aborts
