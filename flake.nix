@@ -69,6 +69,25 @@
     # (2026-11) fails Rust crates that link aws-lc and sqlite, as this one does.
     sable-next.url = "github:SableClient/sable-next";
 
+    # Handy, offline dictation (home/handy.nix). Its own nixpkgs pin, for the
+    # same cargoSetupHook reason as sable-next; nixpkgs' handy lags (0.9.8).
+    handy.url = "github:cjpais/Handy";
+    # Routes Handy's transcripts to Claude Code sessions, and the Claude Code
+    # session switcher it is built on (home/handy.nix, Ctrl+Shift+A). Their
+    # own repos (github:Danielhp95/handy-router, github:Danielhp95/claude-sessions);
+    # a commit there reaches a rebuild only after `nix flake update
+    # handy-router claude-sessions`. For edits that are live without that, set
+    # devCheckout in home/handy.nix.
+    claude-sessions = {
+      url = "git+file:///home/dani/Projects/claude_sessions";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    handy-router = {
+      url = "git+file:///home/dani/Projects/handy_router";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.claude-sessions.follows = "claude-sessions";
+    };
+
     penguin-mail.url = "github:c9dev/penguin-mail/v1.0.12";
     penguin-mail.inputs.nixpkgs.follows = "nixpkgs";
     # Terminal torrent search and download client.

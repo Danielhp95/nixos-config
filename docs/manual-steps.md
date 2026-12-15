@@ -39,6 +39,19 @@ What a rebuild cannot do. Each item names the module whose comments say why.
   sudo find $L/library -type d -exec chmod g+s {} +
   sudo systemctl start caracole-web.service
   ```
+- **Handy** (`home/handy.nix`): its settings are app state, in
+  `.settings` of `~/.local/share/com.pais.handy/settings_store.json`. With
+  Handy stopped, set `selected_model` (the id `handy
+  --list-models` prints; the model downloads from its settings window into
+  `~/.cache/huggingface`), `shortcut_activation = "toggle"`,
+  `keyboard_implementation = "none"` (Hyprland owns Ctrl+Shift+Space),
+  `model_unload_timeout = "never"`, `typing_tool = "wtype"`,
+  `paste_method = "external_script"`, `external_script_path =
+  "/etc/profiles/per-user/dani/bin/handy-router-deliver"`, `auto_submit =
+  false` (handy-router delivers the text and decides on Enter),
+  `post_process_enabled = false` (handy-router-clean, the transcription hook,
+  does the cleanup), `history_limit = 200` and `overlay_style = "none"`
+  (handy-router-popup shows the live text), then start it.
 
 ## After a switch
 

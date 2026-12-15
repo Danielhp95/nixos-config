@@ -670,6 +670,45 @@ hl.bind(
 	{ description = "Present: mirror screen to projector / external display" }
 )
 
+-- Claude Code sessions (home/handy.nix): pick one in the session picker and go
+-- to its window, tmux pane, Neovim buffer or kitty window. Global, so it takes
+-- Ctrl+Shift+A from every app (Firefox's add-ons manager, kitty's opacity chords).
+hl.bind("CTRL + SHIFT + A", hl.dsp.exec_cmd("claude-sessions switch"), { description = "Jump to a Claude Code session" })
+
+-- Dictation (home/handy.nix). While Handy records, Ctrl+Shift+Space stops it;
+-- otherwise handy-router opens this submap to choose where the text goes.
+-- "reset": any bind here leaves the submap once it fires.
+hl.bind("CTRL + SHIFT + SPACE", hl.dsp.exec_cmd("handy-router chord"), { description = "Handy: dictate / stop" })
+hl.define_submap("handy-router", "reset", function()
+	local function dictate(key, args, description)
+		hl.bind(key, hl.dsp.exec_cmd("handy-router start " .. args), { description = "Handy: " .. description })
+	end
+	dictate("space", "--focused", "dictate into the focused window")
+	for i = 1, 9 do
+		dictate(tostring(i), "--slot " .. i, "dictate to slot " .. i)
+		dictate("SHIFT + " .. i, "--slot " .. i .. " --send", "dictate to slot " .. i .. " and send")
+	end
+	dictate("p", "--pick", "dictate to a session from the picker")
+	dictate("SHIFT + P", "--pick --send", "dictate to a session from the picker and send")
+	hl.bind("a", hl.dsp.exec_cmd("handy-router assign"), { description = "Handy: pin a session to a slot" })
+	hl.bind("escape", hl.dsp.submap("reset"), { description = "Leave the dictation submap" })
+end)
+-- While a transcript waits in the popup, the chord pauses its countdown and
+-- opens this one instead. Leaving with Escape keeps it paused in the popup.
+hl.define_submap("handy-review", "reset", function()
+	local function review(key, args, description)
+		hl.bind(key, hl.dsp.exec_cmd("handy-router " .. args), { description = "Handy: " .. description })
+	end
+	for _, key in ipairs({ "CTRL + SHIFT + SPACE", "space", "Return" }) do
+		review(key, "confirm", "deliver the transcript now")
+	end
+	review("SHIFT + space", "confirm --send", "deliver the transcript and send it")
+	review("SHIFT + Return", "confirm --send", "deliver the transcript and send it")
+	review("e", "edit --focus", "edit the transcript in nvim")
+	review("x", "cancel", "discard the transcript, to the clipboard")
+	hl.bind("escape", hl.dsp.submap("reset"), { description = "Leave the review submap" })
+end)
+
 -- OpenWhispr's hotkeys (dictation, voice assistant, meeting): it writes them
 -- to this file and binds them at launch, but cannot add its own load line to
 -- this read-only config, so without this a reload drops them. It unbinds
@@ -766,6 +805,8 @@ hl.layer_rule({
 	no_anim = true,
 })
 hl.layer_rule({ name = "vicinae-no-animation", match = { namespace = "vicinae" }, no_anim = true })
+-- The Claude Code session picker (claude-sessions, ../handy.nix): shown at once, like vicinae.
+hl.layer_rule({ name = "claude-sessions-picker-no-animation", match = { namespace = "claude-sessions-picker" }, no_anim = true })
 -- slurp's region overlay ("selection"): without the layers fade-out, the dimmed
 -- overlay is already gone when grim captures right after slurp exits (wl-ocr).
 -- wl-kbptr's overlay uses the same namespace, so its hints appear at once too.

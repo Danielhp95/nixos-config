@@ -51,5 +51,6 @@ _: {
     ./hardware-tools.nix
     ./zoom.nix
     ./sable.nix
+    ./handy.nix
   ];
 }
