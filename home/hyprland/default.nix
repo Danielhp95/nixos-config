@@ -52,16 +52,19 @@ let
   # 16:10 panel on a 16:9 screen instead of stretching it. The rule goes in
   # through `hyprctl eval` and survives a reload via hyprland.lua's runtime-state
   # hooks. Fallback: `wl-mirror --fullscreen-output <output> -s fit eDP-1`.
-  presentScript =
-    let
-      jq = lib.getExe pkgs.jq;
-      notify = lib.getExe pkgs.libnotify;
-    in
-    pkgs.writeShellScriptBin "present" ''
-      set -u
+  presentScript = pkgs.writeShellApplication {
+    name = "present";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.gnugrep
+      pkgs.hyprland # hyprctl
+      pkgs.jq
+      pkgs.libnotify
+    ];
+    text = ''
       builtin_panel="${host.panel.output}"
 
-      say() { echo "$1"; ${notify} -a present "Present" "$1"; }
+      say() { echo "$1"; notify-send -a present "Present" "$1"; }
 
       # A mirroring output is missing from the plain listing, so candidates are
       # the plain (live) outputs plus whatever `monitors all` shows mirroring.
@@ -72,7 +75,7 @@ let
       # mirroring the wrong one mid-talk is worse than refusing.
       target="''${2:-}"
       if [ -z "$target" ]; then
-        candidates=$(${jq} -rn --arg b "$builtin_panel" \
+        candidates=$(jq -rn --arg b "$builtin_panel" \
           --argjson all "$monitors" --argjson live "$live" \
           '[$live[].name] + [$all[] | select(.mirrorOf != "none") | .name]
            | unique | .[] | select(. != $b)')
@@ -84,7 +87,7 @@ let
         esac
       fi
 
-      mirror_of=$(printf '%s' "$monitors" | ${jq} -r --arg t "$target" \
+      mirror_of=$(printf '%s' "$monitors" | jq -r --arg t "$target" \
         '.[] | select(.name == $t) | .mirrorOf')
       [ -n "$mirror_of" ] || { say "No such display: $target"; exit 1; }
 
@@ -93,12 +96,12 @@ let
       case "''${1:-toggle}" in
         on)     want=mirror ;;
         off)    want=extend ;;
-        toggle) [ "$mirror_of" = "none" ] && want=mirror || want=extend ;;
+        toggle) if [ "$mirror_of" = "none" ]; then want=mirror; else want=extend; fi ;;
         status)
           if [ "$mirror_of" = "none" ]; then
             echo "$target: extended"
           else
-            src=$(printf '%s' "$monitors" | ${jq} -r --arg m "$mirror_of" \
+            src=$(printf '%s' "$monitors" | jq -r --arg m "$mirror_of" \
               '.[] | select((.id | tostring) == $m) | .name')
             echo "$target: mirroring ''${src:-monitor $mirror_of}"
           fi
@@ -123,6 +126,7 @@ let
         say "Mirror off -- $target extended"
       fi
     '';
+  };
 in
 {
   imports = [

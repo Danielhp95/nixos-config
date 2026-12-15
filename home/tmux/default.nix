@@ -50,28 +50,37 @@ let
 
   # @resurrect-hook-post-save-layout: rewrites the save file ($1) before
   # resurrect compares it with the previous one.
-  resurrectPostSave = pkgs.writeShellScript "resurrect-post-save-layout" ''
-    # Nix wrappers exec with a full path as argv[0] (/nix/store/…/bin/yazi), and
-    # nixCats adds --cmd source/nix/store/… to nvim. Neither matches a name in
-    # the restore list, and both pin a store path. Saved back as `name <args>`.
-    sed -i -E 's#\t:(/etc/profiles/per-user/[^/]+|/run/current-system/sw|/nix/store/[^/]+)/bin/#\t:#; s# --cmd source/nix/store/[^ ]*/nvim-setup[.]lua##' "$1"
+  resurrectPostSave = pkgs.writeShellApplication {
+    name = "resurrect-post-save-layout";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.gawk
+      pkgs.gnused
+      config.programs.tmux.package
+    ];
+    text = ''
+      # Nix wrappers exec with a full path as argv[0] (/nix/store/…/bin/yazi), and
+      # nixCats adds --cmd source/nix/store/… to nvim. Neither matches a name in
+      # the restore list, and both pin a store path. Saved back as `name <args>`.
+      sed -i -E 's#\t:(/etc/profiles/per-user/[^/]+|/run/current-system/sw|/nix/store/[^/]+)/bin/#\t:#; s# --cmd source/nix/store/[^ ]*/nvim-setup[.]lua##' "$1"
 
-    # nix-shell and nix develop exec the shell they build, so the pane's process
-    # is `bash --rcfile /tmp/nix-shell…` and the command line is gone. A pane
-    # whose zsh noted one (programs.zsh.initContent below) is saved as that
-    # command, in the directory it ran from: `nix-shell shell.nix` fails in any
-    # other. A note on a pane with nothing running (:) is stale.
-    noted=$(tmux list-panes -a -f '#{@nix_shell_cmd}' \
-      -F $'#{session_name}\t#{window_index}\t#{pane_index}\t#{@nix_shell_dir}\t#{@nix_shell_cmd}')
-    [ -n "$noted" ] || exit 0
-    awk -F '\t' -v OFS='\t' '
-      NR == FNR { dir[$1, $2, $3] = $4; cmd[$1, $2, $3] = $5; next }
-      $1 == "pane" && $11 != ":" && ($2, $3, $6) in cmd {
-        $8 = ":" dir[$2, $3, $6]; $11 = ":" cmd[$2, $3, $6]
-      }
-      { print }
-    ' <(printf '%s\n' "$noted") "$1" > "$1.tmp" && mv "$1.tmp" "$1"
-  '';
+      # nix-shell and nix develop exec the shell they build, so the pane's process
+      # is `bash --rcfile /tmp/nix-shell…` and the command line is gone. A pane
+      # whose zsh noted one (programs.zsh.initContent below) is saved as that
+      # command, in the directory it ran from: `nix-shell shell.nix` fails in any
+      # other. A note on a pane with nothing running (:) is stale.
+      noted=$(tmux list-panes -a -f '#{@nix_shell_cmd}' \
+        -F $'#{session_name}\t#{window_index}\t#{pane_index}\t#{@nix_shell_dir}\t#{@nix_shell_cmd}' || true)
+      [ -n "$noted" ] || exit 0
+      awk -F '\t' -v OFS='\t' '
+        NR == FNR { dir[$1, $2, $3] = $4; cmd[$1, $2, $3] = $5; next }
+        $1 == "pane" && $11 != ":" && ($2, $3, $6) in cmd {
+          $8 = ":" dir[$2, $3, $6]; $11 = ":" cmd[$2, $3, $6]
+        }
+        { print }
+      ' <(printf '%s\n' "$noted") "$1" > "$1.tmp" && mv "$1.tmp" "$1"
+    '';
+  };
 
   # Plugin options only; the plugins themselves load last (see loadPlugins)
   pluginOptions = ''
@@ -82,7 +91,7 @@ let
     # The last entry (~ makes it a regex) is the nix shells resurrectPostSave saves.
     set -g @resurrect-processes 'vim nvim ssh npm ~ipython yazi "claude->claude --continue" "~${nixShellLine}"'
     set -g @resurrect-capture-pane-contents 'on' # Restore pane contents
-    set -g @resurrect-hook-post-save-layout '${resurrectPostSave}'
+    set -g @resurrect-hook-post-save-layout '${lib.getExe resurrectPostSave}'
 
     # ── tmux-continuum ──
     set -g @continuum-restore 'on' # Continuum auto restore
