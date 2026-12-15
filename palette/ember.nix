@@ -73,8 +73,8 @@ let
     muted = "8a8274"; # 3.3:1 — disabled text only
 
     # Accent. Same rationing rule as the dark palette.
-    accent = "ad4d33"; # 4.7:1
-    accentBright = "8f3820"; # 6.7:1
+    accent = "9a442d"; # 5.7:1; 4.6:1 on surface, where noctalia draws its cards
+    accentBright = "7d2f19"; # 8.0:1
     accentDim = "cf8368"; # 2.6:1 — fills and decoration, never text
     ash = "9c6644"; # 4.2:1 — burnt-umber ramp tail, decorative
 
@@ -84,7 +84,7 @@ let
     steel = "a84e16"; # 4.9:1 — light-mode magma, same burnt-orange hue as dark
     mauve = "6b4a5a";
     sage = "3f6b52";
-    error = "b3261e"; # 1.2:1 against accent — pair with a glyph, never colour alone
+    error = "b3261e"; # 1.0:1 against accent — pair with a glyph, never colour alone
 
     # Bright ANSI companions: on light, "bright" means darker (more prominent).
     oliveBright = "44541f";
