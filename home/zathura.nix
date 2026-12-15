@@ -1,6 +1,7 @@
 { theme, ... }:
 let
   p = theme.hash;
+  inherit (theme.colour) rgba;
 in
 {
   programs.zathura = {
@@ -30,9 +31,10 @@ in
       notification-error-bg = p.error;
       notification-error-fg = p.bg;
 
-      # Search hits: gold, with the current hit in the accent.
-      highlight-color = p.gold;
-      highlight-active-color = p.accent;
+      # Search hits and text selection: gold, with the current hit in the
+      # accent. Translucent, so the text underneath stays readable.
+      highlight-color = rgba theme.gold "0.4";
+      highlight-active-color = rgba theme.accent "0.5";
 
       index-bg = p.bg;
       index-fg = p.fg;
