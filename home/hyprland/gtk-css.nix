@@ -71,7 +71,7 @@ let
 in
 {
   # GTK3 (adw-gtk3-dark) and, through QT_QPA_PLATFORMTHEME=gtk3, Qt6. GTK3 CSS has no
-  # media queries and theming.nix pins gtk3.colorScheme = "dark": dark half only.
+  # media queries and theming.nix sets gtk-application-prefer-dark-theme: dark half only.
   css3 = named p;
 
   # GTK4: libadwaita apps, and plain GTK4 apps drawn with adw-gtk3's gtk-4.0 sheet.

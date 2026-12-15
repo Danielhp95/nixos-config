@@ -156,7 +156,6 @@ in
 {
   inherit
     channels
-    linearChannel
     fixed3
     luminance
     rgbCommas
@@ -187,13 +186,10 @@ in
       lib.mapAttrsToList (name: value: "  --${prefix}-${toKebab name}: ${value};\n") colours
     );
 
-  # The xterm-256 entry nearest a colour:
-  # nearest "6e6a66" -> { index = 242; hex = "6c6c6c"; }
-  nearest = hex: entry (nearestEntry table hex);
-
-  # The same, among entries at least as light as the colour: for dim text on a
-  # dark ground, where the nearest entry may be a darker one that no longer
-  # reads.
+  # The xterm-256 entry nearest a colour, among entries at least as light as
+  # it: for dim text on a dark ground, where the nearest entry may be a darker
+  # one that no longer reads.
+  # nearestNoDarker "6e6a66" -> { index = 242; hex = "6c6c6c"; }
   nearestNoDarker =
     hex:
     let

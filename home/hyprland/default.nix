@@ -47,7 +47,6 @@ let
     '';
   };
 
-
   # Projector mirroring with Hyprland's native mirror, which letterboxes the
   # 16:10 panel on a 16:9 screen instead of stretching it. The rule goes in
   # through `hyprctl eval` and survives a reload via hyprland.lua's runtime-state
