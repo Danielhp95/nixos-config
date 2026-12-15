@@ -41,9 +41,12 @@ The user runs the `sable-desktop` package from the flake input `sable-next`.
   author, kind, contrast, tags) parsed in `src/lib/settings/theme-file.ts`, on the CSS
   custom property names in `src/styles.css` (`--bg-container*`, `--surface-*`,
   `--surface-var-*`, `--{primary,sec,success,warn,crit}-{main,container}*`, `--focus-ring`,
-  `--shadow-color`, `--overlay`), on built-in blocks being `:root.dark`/`:root.light`
-  (beaten by `:root:root:root`), and on the desktop app re-reading imported files on
-  mtime change (`electron/src/theme-files.ts`).
+  `--shadow-color`, `--overlay`, `--tc-link`, `--mx-uc-1..8`, `--font-family-*-base`), on
+  arborium's code-highlight variables (`--arb-<tag>-{dark,light}`, one per tag, from
+  `src/lib/ui/code-highlight.ts`; the tag list is in arborium's `base.css`), on the
+  built-in blocks (light on `html`, dark on `:root.dark` and a `prefers-color-scheme`
+  `:root:not(.light)`; all beaten by `:root:root:root`), and on the desktop app
+  re-reading imported files on mtime change (`electron/src/theme-files.ts`).
 - The no-follows choice in `flake.nix` (cargoSetupHook); recheck when upstream touches
   `packaging/nix/` or system-lib linking.
 
