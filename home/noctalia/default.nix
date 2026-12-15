@@ -77,6 +77,10 @@ in
         # so the dark_mode toggle switches to its light half.
         source = "custom";
         custom_palette = stem p;
+        # Light/dark for GTK4, libadwaita and Firefox content, which follow the
+        # dconf color-scheme key: noctalia writes it after each theme apply
+        # (the default, stated so a GUI toggle can't quietly drop it).
+        sync_color_scheme = true;
         # Propagate the palette to other apps' configs.
         templates = {
           # Not "cava" (not installed; its apply.sh exits 1) or "hyprland" (its
@@ -85,12 +89,6 @@ in
           community_ids = [ "telegram" ];
         };
       };
-
-      # Light/dark for GTK4, libadwaita and Firefox content, which follow the
-      # dconf color-scheme key. noctalia writes it only from its GTK templates,
-      # and those would replace the gtk.css files Home Manager owns.
-      # https://docs.noctalia.dev/noctalia/automation/hooks/
-      hooks.theme_mode_changed = "${lib.getExe pkgs.dconf} write /org/gnome/desktop/interface/color-scheme \"'prefer-$NOCTALIA_THEME_MODE'\"";
 
       # Feeds the nightlight schedule and the weather widget.
       location.auto_locate = true;
