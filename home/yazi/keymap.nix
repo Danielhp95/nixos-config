@@ -36,9 +36,6 @@ in
   (key "i" "plugin easyjump" "Jump to a visible file by its label")
   (key "c m" "plugin chmod" "Chmod selected files")
   (key "c a" "plugin compress" "Archive selected files")
-  # Move to sibling dir of the parent without leaving cwd
-  (key "K" "plugin parent-arrow -1" "Parent dir up")
-  (key "J" "plugin parent-arrow 1" "Parent dir down")
   (key "y" "plugin ucp copy" "Yank, also to the system clipboard")
   (key "p" "plugin ucp paste" "Paste, from the system clipboard first")
   # Trash restore (needs trash-cli)

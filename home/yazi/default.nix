@@ -70,8 +70,6 @@ in
           first_key_fg = p.gold;
         };
       };
-      # Local plugin: cd to sibling dirs of the parent from anywhere (K/J on parent pane)
-      parent-arrow = ./parent-arrow;
       # Search with broot and reveal the pick (<c-f>)
       broot = ./broot;
       tv = pkgs.fetchFromGitHub {
