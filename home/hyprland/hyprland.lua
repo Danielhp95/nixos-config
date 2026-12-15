@@ -374,7 +374,22 @@ hl.bind("ALT + TAB", hl.dsp.exec_cmd("noctalia msg window-switcher hold"), { des
 hl.bind(mod .. " + CONTROL + SHIFT + L", hl.dsp.exec_cmd("noctalia msg session lock"), { description = "Lock screen" })
 hl.bind(mod .. " + SHIFT + C", hl.dsp.reload_config(), { description = "Reload Hyprland config" })
 hl.bind(mod .. " + b", hl.dsp.exec_cmd("noctalia msg bar-toggle"), { description = "Toggle bar" })
-hl.bind(mod .. " + Space", hl.dsp.window.float({ action = "toggle" }), { description = "Toggle floating" })
+-- A kitty window that becomes floating takes the yazi-float size (rule below),
+-- centred on its monitor, instead of keeping its tiled size. Monitor width and
+-- height are in physical pixels, hence the division by scale.
+hl.bind(mod .. " + Space", function()
+	hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+	local win = hl.get_active_window()
+	if not (win and win.floating and win.class == "kitty") then
+		return
+	end
+	local mon = win.monitor
+	hl.dispatch(hl.dsp.window.resize({
+		x = math.floor(mon.width / mon.scale * 0.625),
+		y = math.floor(mon.height / mon.scale * 0.667),
+	}))
+	hl.dispatch(hl.dsp.window.center({}))
+end, { description = "Toggle floating" })
 
 for i = 1, 9 do
 	hl.bind(mod .. " + " .. i, hl.dsp.focus({ workspace = i }), { description = "Focus workspace " .. i })
