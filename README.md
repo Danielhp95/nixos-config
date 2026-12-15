@@ -48,6 +48,10 @@ nix flake check              # lint, palette and theme checks (below)
 nh os build                  # build without switching
 ```
 
+A pre-commit hook (`home/git/secret-scan.nix`, rules in `.gitleaks.toml`)
+refuses a commit with a secret or a password hash in it: this repository is
+public.
+
 The checks, each buildable alone as `nix build .#checks.x86_64-linux.<name>`:
 
 | Check | Fails when |

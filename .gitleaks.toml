@@ -1,0 +1,11 @@
+# What the pre-commit hook (home/git/secret-scan.nix) looks for. By hand, over
+# the whole history: `nix run nixpkgs#gitleaks -- git --redact`.
+[extend]
+useDefault = true
+
+# gitleaks has no rule for these, and one sat in this public repository from
+# 2024 on (users.users.<name>.hashedPassword).
+[[rules]]
+id = "crypt-password-hash"
+description = "A crypt(3) password hash, as in /etc/shadow"
+regex = '''\$(?:y|gy|7|2[abxy]|6|5|1)\$[./A-Za-z0-9$=,]{20,}'''

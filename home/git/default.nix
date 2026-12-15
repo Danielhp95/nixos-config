@@ -1,5 +1,8 @@
 _: {
-  imports = [ ./glamour.nix ];
+  imports = [
+    ./glamour.nix
+    ./secret-scan.nix
+  ];
 
   # Structural diffs for `git diff`; git.enable must be explicit, the module
   # no longer sets diff.external on its own.
