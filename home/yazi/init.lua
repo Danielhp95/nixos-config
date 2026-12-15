@@ -1,3 +1,12 @@
+-- In the file dialog (../yazi/file-chooser.nu), what it asks for and how to
+-- answer, ahead of everything else in the header.
+local dialog = os.getenv("YAZI_DIALOG")
+if dialog and dialog ~= "" then
+	Header:children_add(function()
+		return ui.Line({ ui.Span(" " .. dialog .. " "):fg("black"):bg("red"):bold(), " " })
+	end, 100, Header.LEFT)
+end
+
 -- user@host in the header (left of cwd)
 Header:children_add(function()
 	if ya.target_family() ~= "unix" then

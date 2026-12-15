@@ -114,6 +114,20 @@ def --wrapped main [...args: string] {
     ls -l $path | first | insert content (open --raw $path | into binary)
   }
 
+  # What this dialog is and how to answer it, shown in yazi's header (init.lua
+  # reads YAZI_DIALOG). The keys are the ones this script acts on.
+  let dialog = if $save == "1" {
+    "SAVE  Enter: save · r: rename · q: cancel"
+  } else if $directory == "1" {
+    "CHOOSE FOLDER  q inside it: choose · Q: cancel"
+  } else if $multiple == "1" {
+    "OPEN FILES  Space: select · Enter: open · q: cancel"
+  } else {
+    "OPEN FILE  Enter: open · q: cancel"
+  }
+  # Every window below inherits it; only yazi reads it.
+  $env.YAZI_DIALOG = $dialog
+
   # yazi, and again for as long as its answer is not one to give the app: a
   # folder to enter, the wrong kind or number of paths, an overwrite turned
   # down.
