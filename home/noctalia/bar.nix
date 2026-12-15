@@ -117,19 +117,26 @@ in
 
       # Scrolling steps every output (volume-all-sinks); the label and clicks
       # still follow the default sink.
+      # Warning states in secondary (gold), the palette's warning colour; the
+      # default "error" is for failures.
       volume = {
+        mute_color = "secondary";
         actions.scroll_up = "exec ${volume} 5%+";
         actions.scroll_down = "exec ${volume} 5%-";
       };
 
       sysmon = {
         stat = "cpu_usage";
+        highlight_color = "secondary";
       };
 
       ram = {
         type = "sysmon";
         stat = "ram_pct";
+        highlight_color = "secondary";
       };
+
+      battery.warning_color = "secondary";
 
       # No dGPU load/VRAM widgets: an NVML session is a live handle on the
       # card and keeps it out of D3cold (hyprland.lua's GPU selection), and
