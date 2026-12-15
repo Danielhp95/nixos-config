@@ -39,12 +39,9 @@ in
       # One pill per widget, except the capsule_groups below.
       start = [
         "group:clockweather"
-        "active_window"
-        "media"
       ];
       center = [
         "privacy"
-        "claude_sessions"
         "workspaces"
         "dart"
       ];
@@ -101,6 +98,9 @@ in
         show_labels = true;
         # Other monitors' active workspaces fall back to occupied_color.
         focused_output_only = true;
+        # `monitors` stays unset: each bar lists only its own monitor's
+        # workspaces. No pill for a workspace with no windows.
+        hide_when_empty = true;
       };
 
       # Never set `anchor` here (the settings GUI can save one): an anchored
@@ -146,7 +146,6 @@ in
         pinned = [
           "Fcitx"
           "Slack_status_icon_1"
-          "Element_status_icon_1"
           "org.twosheds.iwgtk"
         ];
       };
