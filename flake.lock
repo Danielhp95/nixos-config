@@ -137,11 +137,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797352702,
-        "narHash": "sha256-NxGJr29WhUFr2ORgwq1J1BdRL/EpCTKVEZUFOeG589o=",
+        "lastModified": 1797359617,
+        "narHash": "sha256-lZR0QPbosVyHHIG1YSttiMSEu7iJIgYtFn3uA2SJH6k=",
         "ref": "refs/heads/main",
-        "rev": "7a040d8058b2156b27016a3972821734ee312f05",
-        "revCount": 28,
+        "rev": "318302c237c99b4e25a4c25e45463731322cb2dc",
+        "revCount": 29,
         "type": "git",
         "url": "file:///home/dani/Projects/claude_sessions"
       },
@@ -310,11 +310,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797352728,
-        "narHash": "sha256-M1AIOEAbCwGWXaQcbExvAyJQ1FgnysrYFGgqXnm4FMU=",
+        "lastModified": 1797359637,
+        "narHash": "sha256-ksKsQAHriJcD+kN+LpiYeW4PDPBKObt0rTSs3XewjkY=",
         "ref": "refs/heads/main",
-        "rev": "00954a6b5a56b63f23de1f712cb344248c38f4e0",
-        "revCount": 14,
+        "rev": "9c3125fb27ef39d5a810ab5aa818b078fa4e5e1c",
+        "revCount": 15,
         "type": "git",
         "url": "file:///home/dani/Projects/handy_router"
       },
