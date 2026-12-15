@@ -11,19 +11,25 @@ let
   dart = "${config.home.homeDirectory}/Projects/sai/.venv/bin/dart";
 in
 {
-  # pistol: the files channel's mime-dispatching previewer.
-  home.packages = [
-    pkgs.pistol
-    pkgs.chafa # images -> ANSI art in the preview pane
-  ];
+  home.packages = [ pkgs.chafa ]; # images -> ANSI art in the preview pane
 
-  # First match wins; anything else falls through to pistol's built-ins.
-  xdg.configFile."pistol/pistol.conf".text = ''
-    text/* sh: BAT_THEME=ansi bat -n --color=always --paging=never %pistol-filename%
-    # --probe off: chafa's colour queries would land in tv's input box as
-    # literal "rgb:..." text.
-    image/* chafa -f symbols --animate off --probe off %pistol-filename%
-  '';
+  # The files channel's mime-dispatching previewer. First match wins; anything
+  # else falls through to pistol's built-ins.
+  programs.pistol = {
+    enable = true;
+    associations = [
+      {
+        mime = "text/*";
+        command = "sh: BAT_THEME=ansi bat -n --color=always --paging=never %pistol-filename%";
+      }
+      {
+        # --probe off: chafa's colour queries would land in tv's input box as
+        # literal "rgb:..." text.
+        mime = "image/*";
+        command = "chafa -f symbols --animate off --probe off %pistol-filename%";
+      }
+    ];
+  };
 
   programs.television = {
     enable = true;
