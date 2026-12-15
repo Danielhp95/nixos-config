@@ -855,7 +855,7 @@ hl.window_rule({
 })
 hl.window_rule({
 	name = "messaging-apps",
-	match = { class = "^(slack|org\\.telegram\\.desktop|element-desktop|discord)$" },
+	match = { class = "^(slack|org\\.telegram\\.desktop|discord)$" },
 	workspace = 9,
 })
 

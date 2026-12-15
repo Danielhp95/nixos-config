@@ -21,7 +21,6 @@ _: {
     # Apps that draw their own UI, so GTK/Qt theming does not reach them.
     ./firefox
     ./chromium.nix
-    ./element.nix
     ./spotify.nix
 
     ./lnav.nix

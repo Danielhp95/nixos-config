@@ -6,7 +6,7 @@
   theme,
   ...
 }:
-# Sable (sable-next), a Matrix client. Like Element, it draws its own UI, so
+# Sable (sable-next), a Matrix client. It draws its own UI, so
 # only its own theme system colours it: a `.sable.css` file per half of the
 # palette, imported once by hand (docs/manual-steps.md). The desktop app
 # re-reads an imported file whenever its mtime changes, so a switch recolours
