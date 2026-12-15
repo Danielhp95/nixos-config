@@ -1,5 +1,5 @@
-# The Ember palette: warm graphite with a coral spark, in the family of the
-# WhiteSur-Dark-orange GTK/Qt theme (home/hyprland/theming.nix).
+# The Ember palette: warm graphite with a coral spark. Born in the family of
+# the WhiteSur-Dark-orange GTK/Qt theme; GTK now draws it through adw-gtk3.
 #
 # One hand-kept copy: danvim's palette.lua embeds these values as its fallback
 # for builds without the nix_config override (../pkgs/danvim.nix).
@@ -22,7 +22,7 @@ let
     fgDim = "9a9288";
     muted = "6e6a66"; # disabled text, bright-black
 
-    # Accent: the coral that stands in for WhiteSur's orange. accentBright is a
+    # Accent: the coral (once the stand-in for WhiteSur's orange). accentBright is a
     # lightness step (7.5:1 vs 6.1:1 on bg), so it stays distinct to red-green
     # colour-blind eyes.
     accent = "e08060";
@@ -175,14 +175,18 @@ in
     description = "Warm graphite monochrome with a single coral spark";
     light.description = "Soft parchment tones with restrained earthy accents";
     gtk = {
-      package = pkgs: pkgs.whitesur-gtk-theme.override { themeVariants = [ "orange" ]; };
-      name = "WhiteSur-Dark-orange";
-      gtk4Import = true;
-      # WhiteSur's CSS is compiled to literal hex: gtk3 would do nothing, and
-      # gtk4 would recolour only libadwaita apps (which WhiteSur never reaches).
+      # adw-gtk3 rather than WhiteSur-Dark-orange: WhiteSur's CSS is compiled
+      # to literal hex (its own greys, its own orange), so no palette colour
+      # could reach GTK3, Qt-via-gtk3 or Chromium's frame. adw-gtk3's colours
+      # are all named-colour references, which ../home/hyprland/gtk-css.nix
+      # fills from this palette.
+      package = pkgs: pkgs.adw-gtk3;
+      name = "adw-gtk3-dark";
+      # libadwaita's own sheet must not be shadowed (see tokyo-night-violet.nix).
+      gtk4Import = false;
       paletteCss = {
-        gtk3 = false;
-        gtk4 = false;
+        gtk3 = true;
+        gtk4 = true;
       };
     };
     # libadwaita's accent-color: named colours only, the nearest to `accent`.
