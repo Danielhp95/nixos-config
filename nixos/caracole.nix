@@ -2,7 +2,12 @@
 # this machine and the tailnet, and `sudo caracole-admin <command>` for the
 # rest. Everything lives in /var/lib/caracole, as the units' sandbox hides
 # /home; docs/manual-steps.md moves a library in.
-{ inputs, host, ... }:
+{
+  inputs,
+  host,
+  pkgs,
+  ...
+}:
 {
   imports = [ inputs.caracole.nixosModules.default ];
 
@@ -10,7 +15,7 @@
   # read it. A failed unit says so in the journal alone.
   services.caracole = {
     enable = true;
-    settings.name = "horde_logbook";
+    settings.name = "Tour D'Ær";
     web = {
       enable = true;
       # Every address, which the firewall keeps to this machine and the
@@ -25,6 +30,46 @@
     autochords = {
       enable = true;
       cuda = true;
+    };
+    # Weekly (Sun 05:00, offline) a gzip of every site index in
+    # /var/lib/caracole/publish, readable by group caracole. Once it
+    # succeeds, the system starts this user's caracole-upload.service below.
+    publish = {
+      enable = true;
+      uploadUser = host.user;
+    };
+  };
+
+  # The upload is this user's, with their own gh login, as the module holds
+  # no token. The publish starts it (publish.uploadUser), and a weekly timer
+  # catches up what that missed: the script is idempotent ("already
+  # published"), and is skipped before any publish. No path unit: systemd
+  # watches every folder down to published.json, and this user can't read
+  # /var/lib/caracole (0710), so one never fires.
+  systemd.user.services.caracole-upload = {
+    description = "Upload caracole's site indexes to GitHub";
+    unitConfig = {
+      ConditionUser = host.user;
+      ConditionPathExists = "/var/lib/caracole/publish/published.json";
+    };
+    path = [ pkgs.gh ];
+    script = ''
+      export GH_TOKEN=$(gh auth token --user Danielhp95)
+      exec ${
+        inputs.caracole.packages.${pkgs.stdenv.hostPlatform.system}.publish-indexes
+      }/bin/publish-indexes /var/lib/caracole/publish
+    '';
+  };
+  # The upload starts only while dani's user manager runs. No linger: gh may
+  # keep its token in the login keyring, locked without a session. A publish
+  # made while the manager was down is caught up by the timer (Persistent),
+  # at the next login after Monday 06:00.
+  systemd.user.timers.caracole-upload = {
+    description = "Weekly catch-up upload of caracole's site indexes";
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "Mon 06:00";
+      Persistent = true;
     };
   };
 
