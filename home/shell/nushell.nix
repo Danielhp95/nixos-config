@@ -1,7 +1,4 @@
 { config, ... }:
-let
-  common = import ./common.nix;
-in
 {
   # home-manager's snippet runs `$env.GPG_TTY = (tty)` unguarded, which aborts
   # config.nu without a TTY (`nu -c`); a guarded copy is in extraConfig below.
@@ -29,17 +26,13 @@ in
     shellAliases.la = "eza -lahF --git";
 
     # Home Manager's nushell module does not read home.sessionVariables.
-    environmentVariables.EDITOR = config.home.sessionVariables.EDITOR;
+    environmentVariables = {
+      inherit (config.home.sessionVariables) EDITOR _ZO_FZF_OPTS;
+    };
 
     # Integrations bind the same keys and the last one in config.nu wins: atuin
     # gets Ctrl-R and fzf Ctrl-T, as in zsh; tv's autocomplete is on Tab-Tab.
     extraConfig = ''
-      # zoxide's `zi` swaps FZF_DEFAULT_OPTS for _ZO_FZF_OPTS, so re-seed it.
-      $env._ZO_FZF_OPTS = (
-        ($env.FZF_DEFAULT_OPTS? | default "")
-        + " ${common.zoxideFzfOpts}"
-      )
-
       # `zz <cmd>`: run cmd on an interactively picked frecent dir, as in zsh.
       def --wrapped zz [...cmd: string] {
         let picked = (zoxide query -i | complete)

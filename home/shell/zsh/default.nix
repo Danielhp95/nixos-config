@@ -7,19 +7,6 @@
 }:
 let
   common = import ../common.nix;
-  keyBindings = builtins.readFile ./key-bindings.zsh;
-  fzf-tab-conf = ''
-    zstyle ":completion:*:git-checkout:*" sort false
-    zstyle ':completion:*:descriptions' format '[%d]'
-    zstyle ':completion:*' list-colors ${"\${(s.:.)LS_COLORS}"}
-
-    # fzf-tab ignores FZF_DEFAULT_OPTS and binds tab:down itself; these are
-    # appended to its own binds, so they win.
-    zstyle ':fzf-tab:*' fzf-bindings '${common.fzfListBinds}'
-
-    # Completions for specific programs
-    zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --color=always $realpath'
-  '';
   p = theme.hash;
   # Warns when the booted kernel no longer matches the system profile's (its
   # modules can be GC'd); the running-system half of
@@ -119,7 +106,7 @@ in
     #   100   ../../terminal/atuin.nix  the PTY proxy's exec, which re-reads .zshrc
     #   500   ../../terminal/iris.nix   (mkBefore) opt-outs the plugins must see
     #   850   here                      key bindings, before the plugins (900)
-    #   1000  here, ../../tmux          completion styles and helpers; the nix-shell notes
+    #   1000  here, ../../tmux          completion styles, kernel check; the nix-shell notes
     #   1500  here                      (mkAfter) RPROMPT and the palette hook
     # Fragments of the same order follow their modules' import order; nothing
     # here depends on which of two comes first.
@@ -127,32 +114,26 @@ in
       # Order 850, before HM sources the plugins (900): autopair wraps these
       # space/backspace bindings instead of losing its own to them, and
       # zsh-syntax-highlighting (1200) keeps its zle-line-finish hook.
-      (lib.mkOrder 850 keyBindings)
-      (
-        fzf-tab-conf
-        + kernelDriftCheck
-        + ''
-          # ctrl-w, alt-b (etc.) stop at chars like `/:` instead of just space
-          autoload -U select-word-style
-          select-word-style bash
+      (lib.mkOrder 850 (builtins.readFile ./key-bindings.zsh))
 
-          # zoxide's picker (zi, `z foo<Space><Tab>`) replaces FZF_DEFAULT_OPTS
-          # with this, so re-seed the ambient opts.
-          export _ZO_FZF_OPTS="$FZF_DEFAULT_OPTS ${common.zoxideFzfOpts}"
+      # Completion styles. zstyle is read when a completion runs, so these only
+      # have to be somewhere in .zshrc; fzf-tab itself is in `plugins` below.
+      ''
+        zstyle ':completion:*:git-checkout:*' sort false
+        zstyle ':completion:*:descriptions' format '[%d]'
+        zstyle ':completion:*' list-colors ''${(s.:.)LS_COLORS}
+        # fzf-tab ignores FZF_DEFAULT_OPTS and binds tab:down itself; these are
+        # appended to its own binds, so they win.
+        zstyle ':fzf-tab:*' fzf-bindings '${common.fzfListBinds}'
+        zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --color=always $realpath'
 
-          # Run a command on an interactively picked frecent dir: `zz nvim`
-          zz () {
-            local dir
-            dir="$(zoxide query -i)" || return
-            "$@" "$dir"
-          }
+        # ctrl-w, alt-b (etc.) stop at chars like `/:` instead of just space
+        autoload -U select-word-style
+        select-word-style bash
+      ''
 
-          # Resolve a command to its nix store path
-          whichnix () {
-            readlink -f "$(which "$1")"
-          }
-        ''
-      )
+      kernelDriftCheck
+
       # starship's init points RPROMPT at a second `starship prompt` fork even
       # with an empty right_format; clearing it saves that fork per prompt.
       # mkAfter matters: starship's init sits at the default order, and a tie
@@ -172,6 +153,19 @@ in
         precmd_functions+=(__palette_refresh)
       '')
     ];
+    # Autoloaded from the profile's site-functions on first call.
+    siteFunctions = {
+      # Run a command on an interactively picked frecent dir: `zz nvim`
+      zz = ''
+        local dir
+        dir="$(zoxide query -i)" || return
+        "$@" "$dir"
+      '';
+      # Resolve a command to its nix store path
+      whichnix = ''
+        readlink -f "$(which "$1")"
+      '';
+    };
     autocd = true;
     dotDir = "${config.xdg.configHome}/zsh";
     defaultKeymap = "emacs"; # load-bearing: with EDITOR=nvim zsh would pick vi insert mode
@@ -228,8 +222,8 @@ in
     plugins = [
       {
         name = "fzf-tab";
+        # `file` defaults to "<name>.plugin.zsh"
         src = "${pkgs.zsh-fzf-tab}/share/fzf-tab";
-        file = "fzf-tab.plugin.zsh";
       }
       {
         name = "zsh-autopair";

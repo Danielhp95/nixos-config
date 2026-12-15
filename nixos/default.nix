@@ -94,6 +94,9 @@ in
   # LS_COLORS is the palette's (home/terminal/ls-colors.nix); this would replace it
   # with the dircolors default in every interactive shell.
   programs.zsh.enableLsColors = false;
+  # /etc/zshrc would load `prompt suse` in every shell, only for starship to
+  # replace it.
+  programs.zsh.promptInit = "";
   users.users.${user} = {
     # No hashedPassword: the repo is public. users.mutableUsers keeps the one
     # `passwd` set in /etc/shadow; a fresh install needs `passwd dani` once.

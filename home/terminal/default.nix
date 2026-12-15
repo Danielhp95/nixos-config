@@ -5,6 +5,9 @@
   config,
   ...
 }:
+let
+  common = import ../shell/common.nix;
+in
 {
   imports = [
     ./ls-colors.nix
@@ -24,6 +27,9 @@
     _ZO_EXCLUDE_DIRS = "${config.home.homeDirectory}:/nix/store/*:*/.git/*";
     # Dedupe symlinked paths before scoring — most things are symlinks on NixOS
     _ZO_RESOLVE_SYMLINKS = "1";
+    # zoxide's picker (zi, `z foo<Space><Tab>`) replaces FZF_DEFAULT_OPTS with
+    # this, so it restates the ambient options.
+    _ZO_FZF_OPTS = "${config.home.sessionVariables.FZF_DEFAULT_OPTS} ${common.zoxideFzfOpts}";
   };
 
   home.packages = [
@@ -56,5 +62,8 @@
       arguments = [ "--smart-case" ];
     };
   };
-  my.liveSessionVariables = [ "RIPGREP_CONFIG_PATH" ];
+  my.liveSessionVariables = [
+    "RIPGREP_CONFIG_PATH"
+    "_ZO_FZF_OPTS"
+  ];
 }
