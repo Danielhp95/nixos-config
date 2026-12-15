@@ -208,7 +208,8 @@ in
       size = 20;
     };
     icons = {
-      package = pkgs: pkgs.papirus-icon-theme;
+      # Folders in the nearest of papirus-folders' named colours to accent.
+      package = pkgs: pkgs.papirus-icon-theme.override { color = "red"; };
       name = "Papirus";
     };
     # tokyonight is danvim's palette-driven base: every colour in the buffer

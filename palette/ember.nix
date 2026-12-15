@@ -193,7 +193,9 @@ in
       size = 20;
     };
     icons = {
-      package = pkgs: pkgs.papirus-icon-theme;
+      # Folders in the nearest of papirus-folders' named colours to accent
+      # (stock Papirus folders are blue).
+      package = pkgs: pkgs.papirus-icon-theme.override { color = "deeporange"; };
       name = "Papirus";
     };
     # Which base colourscheme danvim loads under its own overrides.

@@ -207,7 +207,8 @@ in
       size = 20;
     };
     icons = {
-      package = pkgs: pkgs.papirus-icon-theme;
+      # Folders in the nearest of papirus-folders' named colours to accent.
+      package = pkgs: pkgs.papirus-icon-theme.override { color = "violet"; };
       name = "Papirus";
     };
     nvim.family = "tokyonight";
