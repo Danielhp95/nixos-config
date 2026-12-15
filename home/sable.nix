@@ -144,6 +144,10 @@ let
         --shadow-color: rgb(0 0 0 / ${if kind == "dark" then "40" else "12"}%);
         --overlay: ${if kind == "dark" then mix s.bgDeep "transparent" 15 else mix s.fg "transparent" 60};
 
+        /* fonts.nix: the UI face (emoji kept, so Sable's Twemoji setting
+           still works), and the mono face at natural width. */
+        --font-family-base: "${theme.fonts.ui}", var(--font-family-emoji), sans-serif;
+        --font-family-mono-base: "${theme.fonts.monoWide}", monospace;
 
         color-scheme: ${kind};
       }
