@@ -10,6 +10,12 @@ in
   inherit (inputs.iris.packages.${system}) iris;
   inherit (inputs.omnibin.packages.${system}) omnibin omnibin-shell;
   inherit (inputs.tork.packages.${system}) tork;
+  # The GRUB theme (hosts/lenovo/hardware.nix) and the Firefox start page
+  # (home/firefox/firefox-start-page-wanderer); also flake packages and checks.
+  grub-theme = final.callPackage ./grub-theme/package.nix { };
+  start-page-wanderer = final.callPackage ../home/firefox/firefox-start-page-wanderer/package.nix {
+    inherit theme;
+  };
   # ~/.face and the greeter's icon, on the palette's surface (./avatar).
   avatar = import ./avatar {
     pkgs = final;

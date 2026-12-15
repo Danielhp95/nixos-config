@@ -8,13 +8,12 @@
   lib,
   osConfig,
   pkgs,
-  theme,
   ...
 }:
 
 let
   shared = import ./shared.nix;
-  wanderer = pkgs.callPackage ./package.nix { inherit theme; };
+  wanderer = pkgs.start-page-wanderer; # pkgs/overlay.nix
 
   home = config.home.homeDirectory;
 

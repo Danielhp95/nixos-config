@@ -43,6 +43,8 @@ in
   nixpkgs.overlays = [
     inputs.claude-code.overlays.default
     inputs.firefox-addons.overlays.default # pkgs.firefox-addons.*
+    # Not inputs.self.overlays.default: this one takes the module's `theme`,
+    # which lib/checks.nix swaps per palette.
     (import ../pkgs/overlay.nix { inherit inputs theme; })
   ];
 

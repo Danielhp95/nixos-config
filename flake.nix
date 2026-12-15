@@ -188,10 +188,8 @@
       # The derivations written in this repo that are worth building alone:
       # `nix build .#grub-theme`.
       packages.${system} = {
-        inherit (pkgs) avatar danvim;
-        grub-theme = pkgs.callPackage ./pkgs/grub-theme/package.nix { };
-        start-page =
-          (pkgs.callPackage ./home/firefox/firefox-start-page-wanderer/package.nix { inherit theme; }).page;
+        inherit (pkgs) avatar danvim grub-theme;
+        start-page = pkgs.start-page-wanderer.page;
       };
 
       # `nix flake check`. Nothing runs these on its own: there is no CI.

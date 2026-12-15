@@ -23,9 +23,7 @@ let
   # What a static file uses against what is generated for it. A name that is
   # not generated renders as the program's default (tmux, CSS) or reads as nil
   # (Lua), without a word.
-  startPage = pkgs.callPackage ../home/firefox/firefox-start-page-wanderer/package.nix {
-    inherit theme;
-  };
+  startPage = pkgs.start-page-wanderer;
   userChrome = lib.concatMapStrings (p: p.userChrome) (lib.attrValues hm.programs.firefox.profiles);
   userContent = lib.concatMapStrings (p: p.userContent) (lib.attrValues hm.programs.firefox.profiles);
   lua = withoutLuaComments (builtins.readFile ../home/hyprland/hyprland.lua);
