@@ -191,9 +191,17 @@ in
     };
     # libadwaita's accent-color: named colours only, the nearest to `accent`.
     adwaitaAccent = "orange";
-    cursor = {
-      package = pkgs: pkgs.bibata-cursors;
-      name = "Bibata-Modern-Amber";
+    # Bibata Modern with the amber (ff8300) swapped for the coral (./bibata.nix).
+    cursor = rec {
+      package =
+        pkgs:
+        pkgs.callPackage ./bibata.nix { } {
+          inherit name;
+          body = dark.accent;
+          outline = "ffffff";
+          watch = dark.bg;
+        };
+      name = "Bibata-Modern-Ember";
       size = 20;
     };
     icons = {
