@@ -28,13 +28,14 @@ let
       slot = n: s.${n};
       # Code blocks: arborium's highlight tags (Sable's src/lib/ui/code-highlight.ts,
       # meanings from arborium's highlights.toml) by the palette's roles:
-      # structure mauve, definitions accent, metadata steel, emphasis gold,
+      # structure mauve (its bright step: plain mauve reads as grey beside
+      # the code text), definitions accent, metadata steel, emphasis gold,
       # values sage, strings olive. In light, accent, steel and gold fall under
       # 4.5:1 on the code background, so it takes their darker Bright steps.
       # Each tag needs its own variable: arborium never falls back to a parent.
       bright = n: if kind == "light" then "${n}Bright" else n;
       syntax = {
-        mauve = [ "k" "kc" "ko" "kd" "ke" "kf" "ki" "kp" "kr" "kt" "ky" "km" "dr" "in" "sc" "rp" "cn" "ex" "pp" "tg" "vp" ];
+        mauveBright = [ "k" "kc" "ko" "kd" "ke" "kf" "ki" "kp" "kr" "kt" "ky" "km" "dr" "in" "sc" "rp" "cn" "ex" "pp" "tg" "vp" ];
         ${bright "accent"} = [ "f" "fm" "fc" "fd" "cr" "tt" ];
         ${bright "steel"} = [ "fb" "vb" "cb" "at" "ns" "m" "tu" "tr" ];
         ${bright "gold"} = [ "t" "tb" "tq" "tf" "l" ];
@@ -58,7 +59,7 @@ let
       '';
       # Sender names: hash % 8 picks one (identity-color.ts). Unset, Sable falls
       # back to five roles, so one name in five came out in the error red.
-      senders = [ "accent" "gold" "sage" "mauveBright" "steel" "oliveBright" "mauve" "fgSoft" ];
+      senders = [ "accent" "gold" "sage" "mauveBright" "steel" "oliveBright" "sageBright" "fgSoft" ];
       senderCss = lib.concatImapStrings (i: n: "--mx-uc-${toString i}: ${slot n};\n") senders;
 
       # The text on a filled accent-coloured control: the deepest background in
