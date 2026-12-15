@@ -65,16 +65,23 @@ let
       # the dark half, the page background in the light half.
       onMain = if kind == "dark" then s.bgDeep else s.bg;
       # A role Sable draws filled (main) and tinted (container), from one colour.
+      # Container tints: how much of the hue goes into bg. On dark, 22% left
+      # only grey-khaki (chroma ~0.03); 30% reads as the hue. Light was fine.
+      tint = if kind == "dark" then [ 30 36 42 55 ] else [ 22 28 34 45 ];
+      at = lib.elemAt tint;
       role = name: main: hover: ''
         --${name}-main: ${main};
         --${name}-main-hover: ${hover};
         --${name}-main-active: ${mix hover s.fg 12};
-        --${name}-main-line: ${mix main s.bg 30};
+        --${name}-main-line: ${
+          # A 1px edge: darker than the fill on light, as upstream draws it.
+          if kind == "dark" then mix main s.bg 30 else mix main s.fg 25
+        };
         --${name}-on-main: ${onMain};
-        --${name}-container: ${mix s.bg main 22};
-        --${name}-container-hover: ${mix s.bg main 28};
-        --${name}-container-active: ${mix s.bg main 34};
-        --${name}-container-line: ${mix s.bg main 45};
+        --${name}-container: ${mix s.bg main (at 0)};
+        --${name}-container-hover: ${mix s.bg main (at 1)};
+        --${name}-container-active: ${mix s.bg main (at 2)};
+        --${name}-container-line: ${mix s.bg main (at 3)};
         --${name}-on-container: ${s.fg};
       '';
     in
@@ -129,8 +136,14 @@ let
         ${syntaxCss}
         ${senderCss}
         --focus-ring: ${mix s.accent "transparent" 50};
-        --shadow-color: rgb(0 0 0 / 40%);
-        --overlay: ${mix s.bgDeep "transparent" 15};
+        /* Links in steel, the palette's links/metadata slot, so they part
+           from the accent-coloured names and buttons. */
+        --tc-link: ${s.steel};
+        /* Light: upstream's soft shadow, and a dark scrim behind dialogs
+           instead of a parchment wash. */
+        --shadow-color: rgb(0 0 0 / ${if kind == "dark" then "40" else "12"}%);
+        --overlay: ${if kind == "dark" then mix s.bgDeep "transparent" 15 else mix s.fg "transparent" 60};
+
 
         color-scheme: ${kind};
       }
