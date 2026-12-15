@@ -114,6 +114,14 @@ in
           orphan = true;
         }
       ];
+      # Images at the panel's resolution: the preset's 600x900 px cap is
+      # upscaled to fill a preview pane over 1200 px wide on the 3840x2400
+      # screen. Cached previews keep their old size until the cache is cleared.
+      preview = {
+        max_width = 1920;
+        max_height = 2400;
+        image_quality = 90;
+      };
       tasks = {
         # To render images past a given size
         image_bound = [
