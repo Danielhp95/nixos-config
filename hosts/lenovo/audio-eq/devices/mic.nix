@@ -5,7 +5,7 @@ dsp:
 with dsp;
 source {
   id = "laptop_mic";
-  description = "Laptop Microphone";
+  description = "Built-in mic";
   target = "alsa_input.pci-0000_80_1f.3-platform-sof_sdw.HiFi__Mic__source";
   priority = 2200;
   nodes = [

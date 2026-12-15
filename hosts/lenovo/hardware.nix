@@ -172,6 +172,46 @@ in
         actions.update-props."node.disabled" = true;
       }
     ];
+
+    # Readable names for the laptop's own audio. The kernel calls the card
+    # "sof-soundwire" (its SOF/SoundWire bus), which WirePlumber copies into
+    # device.nick; the descriptions are the chipset's PCI name ("800 Series
+    # Chipset Family Audio Context Engine (ACE) Speaker"). Nodes without their
+    # own description get "<card> <port>", so each one is named here. The
+    # built-in mic's raw source is hidden behind the "Built-in mic" chain
+    # (audio-eq/devices/mic.nix).
+    pipewire.wireplumber.extraConfig."52-rename-sof-card"."monitor.alsa.rules" = [
+      {
+        matches = [ { "device.name" = "alsa_card.pci-0000_80_1f.3-platform-sof_sdw"; } ];
+        actions.update-props = {
+          "device.description" = "Built-in Audio";
+          "device.nick" = "Built-in Audio";
+        };
+      }
+      {
+        matches = [ { "node.name" = "~alsa_output.pci-0000_80_1f.3-platform-sof_sdw.HiFi__Speaker.*"; } ];
+        actions.update-props = {
+          "node.description" = "Speakers";
+          "node.nick" = "Speakers";
+        };
+      }
+      {
+        matches = [
+          { "node.name" = "~alsa_output.pci-0000_80_1f.3-platform-sof_sdw.HiFi__Headphones.*"; }
+        ];
+        actions.update-props = {
+          "node.description" = "Headphone jack";
+          "node.nick" = "Headphone jack";
+        };
+      }
+      {
+        matches = [ { "node.name" = "~alsa_input.pci-0000_80_1f.3-platform-sof_sdw.HiFi__Headset.*"; } ];
+        actions.update-props = {
+          "node.description" = "Headset mic (jack)";
+          "node.nick" = "Headset mic (jack)";
+        };
+      }
+    ];
   };
 
   # Fingerprint unlock after a resume. noctalia claims the reader ~0.4 s after
