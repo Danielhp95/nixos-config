@@ -27,7 +27,12 @@ let
       on_surface = c.fg;
       surface_variant = c.surface;
       on_surface_variant = c.fgSoft;
-      outline = c.border;
+      # noctalia's outline_variant: the edge of every panel, toast and OSD,
+      # and of cards inside panels. border (1.4:1 on bg) vanished there;
+      # divider is ~2:1, where noctalia's own palettes sit.
+      outline = c.divider;
+      # The shell always draws black shadows (5.7+) and never reads this; the
+      # greeter's palette still has the key.
       shadow = c.bgDeep;
     };
 
