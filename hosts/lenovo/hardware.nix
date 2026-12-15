@@ -38,8 +38,14 @@ in
     "${inputs.nixos-hardware}/common/gpu/nvidia/blackwell"
   ];
 
+  # Lands in tmpfiles.d/00-nixos.conf, which sorts before systemd's tmp.conf,
+  # so this line wins over its "q /tmp ... 10d".
+  systemd.tmpfiles.rules = [ "q /tmp 1777 root root 30d" ];
+
   boot = {
-    tmp.cleanOnBoot = true;
+    # /tmp survives reboots; the daily systemd-tmpfiles-clean.timer deletes
+    # entries untouched for 30 days (rule below).
+    tmp.cleanOnBoot = false;
     kernelPackages = pkgs.linuxPackages_latest;
 
     # spd5118 (DDR5 DIMM temperature sensors) fails every s2idle resume with
