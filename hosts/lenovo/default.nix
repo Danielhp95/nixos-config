@@ -1,5 +1,5 @@
 # The ThinkPad T16g Gen 3: what only this machine has (hardware, its boot
-# entries, its speakers' EQ) on top of the shared system in ../../nixos.
+# entries, its headset/mic EQ) on top of the shared system in ../../nixos.
 # The directory name is the host name and the flake's nixosConfigurations attr.
 { hostName, ... }:
 {

@@ -41,7 +41,7 @@ let
       playback,
     }:
     let
-      # A plain node is a stage of its own; `convolver` returns a ready stage.
+      # A plain node is a stage of its own; `rnnoise` returns a ready stage.
       stage =
         n:
         if n ? ins then
@@ -115,7 +115,7 @@ let
   };
 in
 {
-  inherit lsp indexed;
+  inherit lsp;
 
   # Same filter list on both channels (param_eq "In 1"/"In 2").
   peq = name: filters: {
@@ -142,37 +142,6 @@ in
     type = "bq_highpass";
     inherit freq q;
   };
-
-  # Stereo FIR from a 2-channel .irs. The builtin convolver is mono, so this
-  # is a stage of two nodes, one per channel (see `stage` in `chain`).
-  convolver =
-    name: file:
-    let
-      side = ch: channel: {
-        type = "builtin";
-        name = "${name}_${ch}";
-        label = "convolver";
-        config = {
-          filename = "${file}";
-          inherit channel;
-          gain = 1.0;
-        };
-      };
-    in
-    {
-      nodes = [
-        (side "l" 0)
-        (side "r" 1)
-      ];
-      ins = [
-        "${name}_l:In"
-        "${name}_r:In"
-      ];
-      outs = [
-        "${name}_l:Out"
-        "${name}_r:Out"
-      ];
-    };
 
   # LSP's 16-band parametric EQ, same bands on both channels, the rest off.
   # Band keys omit the channel letter: ft 1 = bell, 2 = high-pass; s = slope
@@ -221,7 +190,7 @@ in
     inherit f;
   };
 
-  # LSP/Calf controls are linear gains, not dB: 10^(dB/20).
+  # LSP controls are linear gains, not dB: 10^(dB/20).
   # `control` overrides the defaults below.
   limiter = control: {
     type = "lv2";
@@ -239,8 +208,8 @@ in
     // control;
   };
 
-  # RNNoise (noise-suppression-for-voice), a ready stage like `convolver`:
-  # its LADSPA ports have names of their own.
+  # RNNoise (noise-suppression-for-voice), a ready stage: its LADSPA ports
+  # have names of their own.
   rnnoise = name: {
     nodes = [
       {
@@ -303,10 +272,9 @@ in
       };
     };
 
-  # Speakers above every hardware sink (the USB adapter's is 1109), headsets
-  # above the speakers; they only decide when no sink you picked is present.
+  # Headsets above every hardware sink (the USB adapter's is 1109); this only
+  # decides when no sink you picked is present.
   priorities = {
-    speakers = 1500;
     headset = 2500;
   };
 }
