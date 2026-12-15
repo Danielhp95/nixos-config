@@ -31,6 +31,7 @@ in
     ./locale.nix
     ./caracole.nix
     ./keyboard.nix
+    ./window-cam
     ./hardening.nix
   ];
 
