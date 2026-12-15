@@ -13,6 +13,9 @@
         "flakes"
         "nix-command"
       ];
+      # Who may talk to the daemon, which runs as root: the default is every
+      # user, system services included. root is always allowed.
+      allowed-users = [ "@wheel" ];
       # The working tree is nearly always dirty; the warning carries no signal.
       warn-dirty = false;
       substituters = [

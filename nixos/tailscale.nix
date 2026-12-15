@@ -8,6 +8,9 @@
     useRoutingFeatures = "client";
     # 41641/udp, so peers connect directly instead of through DERP relays.
     openFirewall = true;
+    # Tailscale SSH, the only way in over the network (./network.nix: sshd has
+    # no keys). Set on every start, so a fresh enrolment has it too.
+    extraSetFlags = [ "--ssh" ];
   };
 
   # After a hard power-off tailscaled's own /etc/resolv.conf is still in place,
