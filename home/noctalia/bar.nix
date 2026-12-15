@@ -33,6 +33,9 @@ in
       capsule = true;
       capsule_fill = "surface_container";
       capsule_opacity = 1.0;
+      # Glyphs in the accent, labels stay on_surface: the palette's one spark
+      # on every pill, not only the focused workspace.
+      icon_color = "primary";
       # Fraction of bar thickness (default 0.76); the pills are the whole bar.
       capsule_thickness = 0.88;
 
