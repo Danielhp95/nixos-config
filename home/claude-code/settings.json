@@ -26,7 +26,7 @@
     }
   },
   "skipWorkflowUsageWarning": true,
-  "theme": "auto",
+  "theme": "dark-ansi",
   "editorMode": "vim",
   "switchModelsOnFlag": true,
   "remoteControlAtStartup": true,
