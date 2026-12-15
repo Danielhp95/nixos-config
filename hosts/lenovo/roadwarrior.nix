@@ -1,4 +1,4 @@
-{ inputs, lib, ... }:
+{ inputs, ... }:
 {
   specialisation.roadwarrior.configuration = {
     # GRUB entry title; without it the row is dated from the specialisation's
@@ -9,7 +9,8 @@
     # remove every NVIDIA PCI function); hyprland.lua then runs Intel-only.
     imports = [ inputs.nixos-hardware.nixosModules.common-gpu-nvidia-disable ];
 
-    # Overrides the main config's [ "nvidia" ]: the driver stack must stay off.
-    services.xserver.videoDrivers = lib.mkForce [ "modesetting" ];
+    # Overrides nixos-hardware's mkDefault [ "nvidia" ]: the driver stack must
+    # stay off.
+    services.xserver.videoDrivers = [ "modesetting" ];
   };
 }

@@ -61,7 +61,8 @@ in
   # Compressed in-RAM swap; its higher priority puts it ahead of the swapfile.
   zramSwap.enable = true;
 
-  # TODO: add explanation
+  # systemd-oomd kills the worst cgroup in user slices under sustained memory
+  # pressure, before the kernel OOM killer thrashes the whole desktop.
   systemd.oomd.enableUserSlices = true;
 
   # BBR keeps throughput on lossy/high-latency links; fq is the qdisc it wants.

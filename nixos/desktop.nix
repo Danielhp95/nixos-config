@@ -26,10 +26,6 @@
     openFirewall = true;
   };
 
-  security.polkit.enable = true;
-
-  programs.dconf.enable = true;
-
   xdg.portal = {
     enable = true; # home-manager's portal module asserts on the pathsToLink this sets
     extraPortals = [
@@ -52,7 +48,6 @@
 
   # Services a GNOME desktop would normally enable
   services.gvfs.enable = true; # yazi/nautilus: MTP, network shares (see home/yazi/default.nix)
-  services.udisks2.enable = true; # yazi mount menu
   services.gnome.gnome-keyring.enable = true; # Secret Service; unlocked at login by greetd's PAM stack
   # gpg-agent is the SSH agent (home/gpg.nix); a second one races it for SSH_AUTH_SOCK.
   services.gnome.gcr-ssh-agent.enable = false;

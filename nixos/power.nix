@@ -1,8 +1,7 @@
 # Power on a laptop: TLP's policy on AC and on battery, and what UPower does
 # when the battery runs out.
 _: {
-  # TLP instead of power-profiles-daemon (they conflict, and tlp.pd asserts it off).
-  services.power-profiles-daemon.enable = false;
+  # TLP instead of power-profiles-daemon (off by default; they conflict).
   services.tlp = {
     enable = true;
     # power-profiles-daemon's D-Bus API on top of TLP, so a profile switcher
@@ -65,5 +64,5 @@ _: {
   # (10 s just to preallocate it) and read it all back on resume. At 8 GiB the
   # kernel drops cache first: less to write and read, at the cost of a cold
   # cache after resume.
-  systemd.tmpfiles.rules = [ "w /sys/power/image_size - - - - 8589934592" ];
+  boot.kernel.sysfs.power.image_size = 8589934592;
 }

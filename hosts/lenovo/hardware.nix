@@ -4,7 +4,6 @@
   config,
   lib,
   pkgs,
-  modulesPath,
   inputs,
   host,
   ...
@@ -28,8 +27,6 @@ let
 in
 {
   imports = [
-    (modulesPath + "/installer/scan/not-detected.nix")
-
     # nixos-hardware has no T16g or Arrow Lake profile; these are the parts
     # that fit. Meteor Lake (same Xe-LPG iGPU): microcode, i915 in the initrd
     # (early KMS for the LUKS prompt), iHD, vpl-gpu-rt. Not the same-silicon
@@ -147,7 +144,6 @@ in
   ];
 
   services = {
-    xserver.videoDrivers = [ "nvidia" ];
     logind.settings.Login.HandleLidSwitchDocked = "suspend";
     # logind.settings.Login.HandleLidSwitch = "suspend";
     logind.settings.Login.HandleLidSwitch = "ignore";
@@ -239,22 +235,17 @@ in
   hardware = {
     enableAllFirmware = true;
     cpu.intel.npu.enable = true;
-    graphics = {
-      enable = true;
-      # iHD, compute-runtime and vpl-gpu-rt come from the meteor-lake import;
-      # hyprland.lua forces LIBVA_DRIVER_NAME=iHD, so VA-API depends on it.
-      enable32Bit = true;
-    };
+    # hardware.graphics (and its 32-bit half) is on via programs.steam. iHD,
+    # compute-runtime and vpl-gpu-rt come from the meteor-lake import;
+    # hyprland.lua forces LIBVA_DRIVER_NAME=iHD, so VA-API depends on it.
     nvidia = {
+      # Driver, open modules (the only ones Blackwell supports), modesetting
+      # and nvidia-settings come from the nixos-hardware blackwell import.
       package = config.boot.kernelPackages.nvidiaPackages.latest;
-      # package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
-      modesetting.enable = true;
       powerManagement = {
         enable = true;
         finegrained = true;
       };
-      open = true; # Blackwell is only supported by the open kernel modules
-      nvidiaSettings = true;
       prime = {
         offload = {
           enable = true;

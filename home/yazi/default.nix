@@ -56,7 +56,7 @@ in
         # restore.yazi and gvfs.yazi, with yazi 26.9.1 the newest it supports.
         mediainfo
         # Phones (MTP), cameras and network shares via GVfs; the system side is
-        # services.gvfs and services.udisks2 in nixos/desktop.nix.
+        # services.gvfs in nixos/desktop.nix (it turns on udisks2).
         gvfs
         ;
       # Jump to a visible file by its label, like Vimium's link hints. Set up
