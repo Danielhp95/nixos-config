@@ -162,14 +162,6 @@ let
     "vnd.comicbook-rar"
   ];
 
-  # Spreadsheets, in VisiData (desktopEntries below). Word processor files and
-  # slides have no app, so they still land in $BROWSER.
-  sheetTypes = types "application" [
-    "vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-    "vnd.ms-excel"
-    "vnd.oasis.opendocument.spreadsheet"
-  ];
-
   # Archives open in File Roller, to browse without unpacking. Nautilus
   # claimed them by default, and it unpacks on open (numpy's .npz is a zip).
   archiveTypes = types "application" [
@@ -224,17 +216,6 @@ in
       ];
       mimeType = textTypes;
     };
-    desktopEntries.visidata = {
-      name = "VisiData";
-      genericName = "Spreadsheet Viewer";
-      exec = "${TERMINAL} -e vd %F";
-      icon = "x-office-spreadsheet";
-      categories = [
-        "Office"
-        "Spreadsheet"
-      ];
-      mimeType = sheetTypes;
-    };
 
     mimeApps = {
       enable = true;
@@ -243,7 +224,6 @@ in
         // handledBy "org.gnome.gThumb.desktop" imageTypes
         // handledBy "mpv.desktop" mediaTypes
         // handledBy "org.pwmt.zathura-cb.desktop" comicTypes
-        // handledBy "visidata.desktop" sheetTypes
         // handledBy "org.gnome.FileRoller.desktop" archiveTypes
         // handledBy "firefox.desktop" [
           "x-scheme-handler/http"
@@ -270,7 +250,6 @@ in
   };
 
   home.packages = [
-    pkgs.visidata # `vd`, and the spreadsheets above
     pkgs.file-roller # the archives above
   ];
 }
