@@ -24,6 +24,38 @@ let
       mix =
         a: b: pct:
         "color-mix(in oklab, ${a}, ${b} ${toString pct}%)";
+      # A slot name in this half.
+      slot = n: s.${n};
+      # Code blocks: arborium's highlight tags (Sable's src/lib/ui/code-highlight.ts,
+      # meanings from arborium's highlights.toml) by the palette's roles:
+      # structure mauve, definitions accent, metadata steel, emphasis gold,
+      # values sage, strings olive. In light, accent, steel and gold fall under
+      # 4.5:1 on the code background, so it takes their darker Bright steps.
+      # Each tag needs its own variable: arborium never falls back to a parent.
+      bright = n: if kind == "light" then "${n}Bright" else n;
+      syntax = {
+        mauve = [ "k" "kc" "ko" "kd" "ke" "kf" "ki" "kp" "kr" "kt" "ky" "km" "dr" "in" "sc" "rp" "cn" "ex" "pp" "tg" "vp" ];
+        ${bright "accent"} = [ "f" "fm" "fc" "fd" "cr" "tt" ];
+        ${bright "steel"} = [ "fb" "vb" "cb" "at" "ns" "m" "tu" "tr" ];
+        ${bright "gold"} = [ "t" "tb" "tq" "tf" "l" ];
+        sage = [ "co" "n" "se" "cs" "ss" "rx" "sp" ];
+        olive = [ "s" "ch" "tl" "da" ];
+        # Comments: muted on dark; on light muted is under 3.5:1, so fgDim.
+        muted = lib.optional (kind == "dark") "c";
+        fgDim = [ "cd" "p" "pb" "pd" "ps" "o" "td" ] ++ lib.optional (kind == "light") "c";
+        fgSoft = [ "v" ];
+        fg = [ "vm" "pr" "eb" ];
+        error = [ "dd" "er" "te" ];
+      };
+      syntaxCss = lib.concatStrings (
+        lib.mapAttrsToList (
+          n: tags: lib.concatMapStrings (t: "--arb-${t}-${kind}: ${slot n};\n") tags
+        ) syntax
+      )
+      + ''
+        --arb-c-${kind}-style: italic;
+        --arb-vp-${kind}-style: italic;
+      '';
       # The text on a filled accent-coloured control: the deepest background in
       # the dark half, the page background in the light half.
       onMain = if kind == "dark" then s.bgDeep else s.bg;
@@ -89,6 +121,7 @@ let
         ${role "success" s.olive s.oliveBright}
         ${role "warn" s.gold s.goldBright}
         ${role "crit" s.error (mix s.error s.fg 15)}
+        ${syntaxCss}
         --focus-ring: ${mix s.accent "transparent" 50};
         --shadow-color: rgb(0 0 0 / 40%);
         --overlay: ${mix s.bgDeep "transparent" 15};
