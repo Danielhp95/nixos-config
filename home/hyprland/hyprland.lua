@@ -110,6 +110,19 @@ hl.config({
 			color = alpha(palette.bgDeep, "cc"),
 			offset = { 0, 6 },
 		},
+		-- Inner glow on the focused window only (transparent when unfocused).
+		-- It stays inside the window, so unlike the shadow it works on tiled
+		-- windows with no gaps.
+		glow = {
+			enabled = true,
+			range = 16,
+			color = alpha(palette.accent, "99"),
+			color_inactive = alpha(palette.accent, "00"),
+		},
+		-- Smears windows while they move or resize; costs nothing at rest.
+		motion_blur = {
+			enabled = true,
+		},
 	},
 
 	xwayland = {
