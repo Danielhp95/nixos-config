@@ -9,8 +9,8 @@
   home.packages = [
     # logcli, for `dart logs` (the dart plugin's Logs button).
     pkgs.grafana-loki
-    # rylos/tailnet asks `xdg-user-dir DOWNLOAD` for its Taildrop directory.
-    pkgs.xdg-user-dirs
+    # `xdg-user-dir`, which rylos/tailnet asks for its Taildrop directory,
+    # comes with xdg.userDirs (../default-applications.nix).
   ];
 
   # The local DART plugin, linked out of the live checkout so edits to

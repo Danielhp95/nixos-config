@@ -198,6 +198,14 @@ in
   xdg = {
     enable = true;
 
+    # ~/Downloads and the rest, at their usual names, for whatever asks
+    # `xdg-user-dir` (noctalia's tailnet plugin, for Taildrop) or GLib.
+    userDirs = {
+      enable = true;
+      # Apps read the file; the XDG_*_DIR variables are a legacy extra.
+      setSessionVariables = false;
+    };
+
     # $EDITOR in a window of its own, in place of the entry the editor's
     # package ships (same file name, and Home Manager's wins). That one says
     # Terminal=true: xdg-open ignores the key and starts nvim with no terminal,

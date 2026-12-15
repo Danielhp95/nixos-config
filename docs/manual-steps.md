@@ -15,10 +15,6 @@ What a rebuild cannot do. Each item names the module whose comments say why.
 - **Vimium** (`home/firefox/vimium.nix`): Vimium Options → Backup and Restore →
   `~/.local/share/vimium/vimium-settings.json`. Nix cannot write Vimium's
   storage.sync; only the hint and vomnibar CSS is written on each switch.
-- **Firefox add-ons without a package** (`home/firefox/default.nix`): GoLinks,
-  History Export and reMarkable are not declared. Install them by hand, or
-  declare them through `programs.firefox.policies.ExtensionSettings` with an
-  AMO `install_url`.
 - **fcitx5** (`home/fcitx5/settings.nix`): `~/.config/fcitx5` is a read-only
   store link, so a change made in fcitx5-configtool has to be ported into that
   file. It holds only non-default keys: port the keys the change touched, not

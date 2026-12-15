@@ -75,4 +75,12 @@ in
     enable = true;
     startInBackground = true;
   };
+  # Masks the autostart entry the client writes for itself ("Launch on system
+  # startup"): it starts a second client, which races the service at login.
+  xdg.configFile."autostart/Nextcloud.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=Nextcloud
+    Hidden=true
+  '';
 }

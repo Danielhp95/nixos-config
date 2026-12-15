@@ -1,4 +1,5 @@
 {
+  lib,
   pkgs,
   theme,
   ...
@@ -12,8 +13,8 @@
 # storage.sync, and Home Manager's extensions.settings only writes
 # storage.local. Sync carries them; ./vimium.nix keeps Vimium's as a file.
 #
-# Not declared, having no firefox-addons package: GoLinks, History Export and
-# reMarkable. Their .xpi files stay in the profile (docs/manual-steps.md).
+# GoLinks, History Export and Read on reMarkable have no firefox-addons package:
+# a policy has Firefox install them from addons.mozilla.org and keep them updated.
 
 let
   p = theme.hash;
@@ -39,6 +40,20 @@ in
     # Not HM's XDG default: the existing profile lives here and HM won't move
     # it. Setting it also silences HM's warning (stateVersion < 26.05).
     configPath = ".mozilla/firefox";
+
+    # By add-on id; "normal" leaves disabling one to about:addons.
+    policies.ExtensionSettings =
+      lib.mapAttrs
+        (_: slug: {
+          installation_mode = "normal_installed";
+          install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
+        })
+        {
+          "teamgolinks@gmail.com" = "golinks";
+          "{ce0db577-2723-471c-9ed7-440d83e793e0}" = "sky-history-export";
+          # Not firefox-addons' read-on-remarkable-unofficial, another add-on.
+          "remarkable@schutter.xyz" = "unofficial-remarkable";
+        };
 
     profiles.default = {
       id = 0;
