@@ -66,8 +66,9 @@ in
       cursor = p.accent;
       cursor_text_color = p.bg;
       url_color = p.steel;
-      # steel, the quiet-metadata slot.
-      active_border_color = p.steel;
+      # The accent, as Hyprland's focused border, hy3's tab and tmux's pane
+      # border mark focus.
+      active_border_color = p.accent;
       # Unfocused splits recede, as tmux's pane borders do.
       inactive_border_color = p.border;
       # Gold, the system-wide attention colour.
