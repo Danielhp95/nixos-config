@@ -1000,6 +1000,13 @@ hl.window_rule({
 	match = { tag = "opaque" },
 	opacity = "1.0 override 1.0 override",
 })
+-- Super+Shift+Y's yazi and Super+Shift+A's wiremix start opaque, as if
+-- Super+Shift+O had been pressed: their text floats over busy windows.
+hl.window_rule({
+	name = "opacity-floating-tools",
+	match = { class = "^(yazi-float|wiremix-float)$" },
+	opacity = "1.0 override 1.0 override",
+})
 
 -- Nerdfont names for the noctalia workspaces widget (display = "name")
 hl.workspace_rule({ workspace = "1", default_name = "󰈹" }) -- firefox
