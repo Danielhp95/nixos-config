@@ -250,6 +250,13 @@ let
 
         color-scheme: ${kind};
       }
+
+      /* A name colour someone picked (profile, room or role) beats the eight
+         above: Sable marks the name .tinted and draws their hex. Draw those
+         names in the accent instead. */
+      :root:root:root :is(.sender-identity-name, .sender-identity-via, .sender-identity-pronouns).tinted {
+        color: var(--primary-main);
+      }
     '';
 
   files = {
