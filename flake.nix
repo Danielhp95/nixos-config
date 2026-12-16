@@ -75,10 +75,11 @@
     };
     # The live status pane for Claude Code sessions ("report status"):
     # home/claude-code (package, skill, CLAUDE.md lines) and
-    # nixos/claude-code.nix (its hooks). A commit there reaches a rebuild only
-    # after `nix flake update agent-status`.
+    # nixos/claude-code.nix (its hooks). A commit there reaches a rebuild once
+    # it's pushed and `nix flake update agent-status` has run; to try a local
+    # checkout first: --override-input agent-status ~/Projects/status_report.
     agent-status = {
-      url = "git+file:///home/dani/Projects/status_report";
+      url = "github:Danielhp95/status_report";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

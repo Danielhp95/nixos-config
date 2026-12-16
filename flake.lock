@@ -23,17 +23,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1797391626,
-        "narHash": "sha256-ssIFzbpkg+qTLjuvyCOpXAHbFm6Y5Wl0Lju8MOTvqNU=",
-        "ref": "refs/heads/agent-status-v1",
-        "rev": "e99da23cac80d0b67ba870e1dba2ba5cddbc484e",
-        "revCount": 13,
-        "type": "git",
-        "url": "file:///home/dani/Projects/status_report"
+        "lastModified": 1797445673,
+        "narHash": "sha256-wXMPooKcSC2F6tqzUk7RIHw4O9KB4tlEIEKfyPs9roM=",
+        "owner": "Danielhp95",
+        "repo": "status_report",
+        "rev": "ac71254e7218e8393b4edd4524f4662d0b2a305e",
+        "type": "github"
       },
       "original": {
-        "type": "git",
-        "url": "file:///home/dani/Projects/status_report"
+        "owner": "Danielhp95",
+        "repo": "status_report",
+        "type": "github"
       }
     },
     "ai-research-skills": {
@@ -195,8 +195,8 @@
         ]
       },
       "locked": {
-        "lastModified": 1797346064,
-        "narHash": "sha256-xYvS7ZQT7H3Z3X3m2kW1cDFmfHFEZtwYayEFI+Mx3ds=",
+        "lastModified": 1797361109,
+        "narHash": "sha256-D1WaSA8iimSSPEN61KtW8yrN2s+lbapw+eEZAc1SIuo=",
         "path": "/home/dani/nix_config/danvim",
         "type": "path"
       },
