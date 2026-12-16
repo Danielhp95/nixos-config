@@ -23,11 +23,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797391205,
-        "narHash": "sha256-KxDfwxGSWzaZBdalnQO02mmPDG1Xh8ukR0MOVD6wbB0=",
+        "lastModified": 1797391626,
+        "narHash": "sha256-ssIFzbpkg+qTLjuvyCOpXAHbFm6Y5Wl0Lju8MOTvqNU=",
         "ref": "refs/heads/agent-status-v1",
-        "rev": "03c925da844f56dcf1ed0648d677f9b7cdf8fa48",
-        "revCount": 12,
+        "rev": "e99da23cac80d0b67ba870e1dba2ba5cddbc484e",
+        "revCount": 13,
         "type": "git",
         "url": "file:///home/dani/Projects/status_report"
       },
