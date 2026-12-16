@@ -72,6 +72,8 @@ let
   '';
 in
 {
+  imports = [ inputs.agent-status.homeManagerModules.default ];
+
   # statusLine and attribution are managed settings (../../nixos/claude-code.nix).
   # Claude Code rewrites the rest of ~/.claude/settings.json at runtime, so it
   # is seeded once, never a store symlink. The seed omits autoMode (work
@@ -87,8 +89,9 @@ in
   programs.claude-code = {
     enable = true;
 
-    # ~/.claude/CLAUDE.md, the instructions every session starts with.
-    context = builtins.readFile ./context.md;
+    # ~/.claude/CLAUDE.md, the instructions every session starts with, then
+    # agent-status's lines on "report status".
+    context = builtins.readFile ./context.md + "\n" + config.programs.agent-status.contextSnippet;
 
     # Personal, cross-project skills.
     skills = {
@@ -170,6 +173,10 @@ in
   };
 
   home.packages = [ claude-statusline ];
+
+  # The live status pane: `agent-status` and its skill. Its hooks are managed
+  # settings (../../nixos/claude-code.nix).
+  programs.agent-status.enable = true;
 
   # repo-news's shipped profiles, one per directory under skills/repo-news/repos.
   # Linked a file at a time so each repos/<slug>/ stays writable; profiles the

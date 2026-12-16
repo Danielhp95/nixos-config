@@ -16,6 +16,26 @@
         "type": "github"
       }
     },
+    "agent-status": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797391205,
+        "narHash": "sha256-KxDfwxGSWzaZBdalnQO02mmPDG1Xh8ukR0MOVD6wbB0=",
+        "ref": "refs/heads/agent-status-v1",
+        "rev": "03c925da844f56dcf1ed0648d677f9b7cdf8fa48",
+        "revCount": 12,
+        "type": "git",
+        "url": "file:///home/dani/Projects/status_report"
+      },
+      "original": {
+        "type": "git",
+        "url": "file:///home/dani/Projects/status_report"
+      }
+    },
     "ai-research-skills": {
       "flake": false,
       "locked": {
@@ -1022,6 +1042,7 @@
     "root": {
       "inputs": {
         "academic-research-skills": "academic-research-skills",
+        "agent-status": "agent-status",
         "ai-research-skills": "ai-research-skills",
         "caracole": "caracole",
         "claude-code": "claude-code",

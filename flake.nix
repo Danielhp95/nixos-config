@@ -73,6 +73,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.claude-sessions.follows = "claude-sessions";
     };
+    # The live status pane for Claude Code sessions ("report status"):
+    # home/claude-code (package, skill, CLAUDE.md lines) and
+    # nixos/claude-code.nix (its hooks). A commit there reaches a rebuild only
+    # after `nix flake update agent-status`.
+    agent-status = {
+      url = "git+file:///home/dani/Projects/status_report";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     penguin-mail.url = "github:c9dev/penguin-mail/v1.0.12";
     penguin-mail.inputs.nixpkgs.follows = "nixpkgs";
