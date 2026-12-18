@@ -16,7 +16,7 @@ module.
 | `fonts.nix` | The font families, once |
 | `theme.nix` | The value modules take as `theme`: the selected palette, the fonts, the colour helpers |
 | `lib/` | Colour helpers (`colour.nix`) and the theme's checks (`checks.nix`) |
-| `docs/` | `manual-steps.md` (what a rebuild cannot do), `upgrade-checklist.md` (what to re-check on a bump) |
+| `docs/` | `manual-steps.md` (what a rebuild cannot do) |
 | `wallpapers/` | Read by noctalia from the checkout, not from the store |
 | `danvim/` | The Neovim config: a separate repository, ignored here, a `path:` input |
 

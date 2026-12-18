@@ -1,6 +1,6 @@
 # yazi's theme, from the palette's '#' view. yazi silently ignores unknown
 # theme keys, so a typo or renamed key just reverts to the preset (v26 moved
-# the hover styles from [mgr] to [indicator]): docs/upgrade-checklist.md. No
+# the hover styles from [mgr] to [indicator]): re-check them on a yazi bump. No
 # [app].overall bg: the terminal paints it.
 { lib, p }:
 {
