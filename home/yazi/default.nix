@@ -152,6 +152,14 @@ in
             prio = "high";
             group = "mime";
           }
+          # file(1) calls some .m4a files video/mp4 (generic MP4 container, as
+          # Android writes them), and the video previewer fails on them.
+          {
+            url = "*.m4a";
+            run = "mime-ext.local";
+            prio = "high";
+            group = "mime";
+          }
         ];
         # mediainfo.yazi replaces the built-in image/video previewers. GVfs
         # mounts are too slow to preview from, so noop them first (first match
