@@ -1,9 +1,58 @@
 # Players and viewers, and what feeds or controls them.
-{ pkgs, theme, ... }:
+{
+  pkgs,
+  lib,
+  theme,
+  ...
+}:
 let
   # Bare hex (no leading '#'), the palette's native form.
   pal = theme;
   inherit (theme.colour) argb;
+
+  # Geeqie's Plugins > Make GIF: the selected pictures, in Geeqie's order, as
+  # one animated GIF beside the first of them. Asks for the frame delay, the
+  # longest side and whether to loop.
+  makeGif = pkgs.writers.writeNu "geeqie-make-gif" ''
+    def notify [body: string] {
+      ^${lib.getExe pkgs.libnotify} --app-name Geeqie --icon geeqie "Make GIF" $body
+    }
+
+    def main [...files: string] {
+      if ($files | length) < 2 {
+        notify "Select two or more pictures first."
+        return
+      }
+      let form = (^${lib.getExe pkgs.yad} --form --title "Make GIF" --window-icon geeqie
+        --text $"($files | length) frames"
+        --field "Frame delay (ms):NUM" "500!20..10000!10"
+        --field "Longest side (px):NUM" "1080!64..4096!16"
+        --field "Loop forever:CHK" "TRUE" | complete)
+      if $form.exit_code != 0 { return }
+      let v = ($form.stdout | str trim | split row "|")
+      let centis = ($v.0 | str replace "," "." | into float | $in / 10 | math round)
+      let side = ($v.1 | str replace "," "." | into float | math round)
+      let loops = (if $v.2 == "TRUE" { 0 } else { 1 })
+
+      let first = ($files | first | path parse)
+      let stamp = (date now | format date "%Y%m%d-%H%M%S")
+      let out = ($first | update stem $"($first.stem)-($stamp)" | update extension "gif" | path join)
+
+      # Every frame fits inside the first one's size, centred on black, so a
+      # portrait frame among landscape ones is letterboxed, not cropped.
+      let magick = "${lib.getExe' pkgs.imagemagick "magick"}"
+      let fit = $"($side)x($side)>"
+      let box = (^$magick ($files | first) -auto-orient -resize $fit -format "%wx%h" info: | str trim)
+      let r = (^$magick -delay $centis -loop $loops ...$files -auto-orient -resize $fit
+        -resize $"($box)>" -gravity center -background black -extent $box
+        -layers Optimize $out | complete)
+      if $r.exit_code == 0 {
+        notify $"Saved ($out | path basename)"
+      } else {
+        notify $"Failed: ($r.stderr | str trim | lines | last)"
+      }
+    }
+  '';
 in
 {
   programs.mpv = {
@@ -41,6 +90,20 @@ in
     };
   };
 
+  # Plugins Geeqie lists under Plugins and in its context menu (%F = the
+  # selection), next to the ones it ships.
+  xdg.dataFile."geeqie/applications/make-gif.desktop".text = ''
+    [Desktop Entry]
+    Version=1.0
+    Type=Application
+    Name=Make GIF
+    Comment=Animate the selected pictures into one GIF
+    Exec=${makeGif} %F
+    Icon=geeqie
+    Categories=X-Geeqie;Graphics;
+    OnlyShowIn=X-Geeqie;
+  '';
+
   # Bluetooth headset buttons control MPRIS playback.
   services.mpris-proxy.enable = true;
 
@@ -48,6 +111,7 @@ in
     pkgs.ffmpeg # also what yazi's mediainfo previewer shells out to
     pkgs.yt-dlp
     pkgs.gthumb # Viewer for multiple images
+    pkgs.geeqie # Image viewer and organiser: fast culling, side-by-side compare
     pkgs.playerctl # MPRIS media control, used by hyprland media-key binds
     # Client for the Navidrome server. The server and its login are added in
     # the app and stay in ~/.config/feishin; nothing of them belongs here.

@@ -118,10 +118,10 @@ let
       "vnd.dart" # and a Lean .lean
     ];
 
-  # Every picture format gThumb reads (it is built with libheif). Left to
-  # themselves, GIF went to Chromium; SVG, TIFF, JPEG XL, AVIF and HEIF to
-  # imv; and an icon to $BROWSER, as gThumb lists it as image/x-ico.
-  # imv (imv.desktop) is installed too, if gThumb should go.
+  # Every picture format Geeqie reads (it is built with libheif, libjxl and
+  # libwebp), though its .desktop lists only the old ones: left to themselves,
+  # GIF went to Chromium; SVG, TIFF, JPEG XL, AVIF and HEIF to imv; and an
+  # icon to $BROWSER. gThumb (org.gnome.gThumb.desktop) and imv stay installed.
   imageTypes = types "image" [
     "png"
     "jpeg"
@@ -221,7 +221,7 @@ in
       enable = true;
       defaultApplications =
         handledBy "${EDITOR}.desktop" textTypes
-        // handledBy "org.gnome.gThumb.desktop" imageTypes
+        // handledBy "org.geeqie.Geeqie.desktop" imageTypes
         // handledBy "mpv.desktop" mediaTypes
         // handledBy "org.pwmt.zathura-cb.desktop" comicTypes
         // handledBy "org.gnome.FileRoller.desktop" archiveTypes
