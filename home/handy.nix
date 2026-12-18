@@ -67,6 +67,16 @@ in
   };
   # The module passes no flag, and Handy's own start_hidden setting counts only
   # while its tray icon is on.
-  systemd.user.services.handy.Service.ExecStart =
-    lib.mkForce "${config.services.handy.package}/bin/handy --start-hidden";
+  systemd.user.services.handy.Service = {
+    ExecStart = lib.mkForce "${config.services.handy.package}/bin/handy --start-hidden";
+    # Handy's windows (WebKit) draw with Mesa on the iGPU. Left to itself,
+    # libglvnd tries NVIDIA's EGL first, and when that driver hung (2026-12-15,
+    # after a hibernate that was rolled back) the windows hung with it. The
+    # transcription worker's Vulkan doesn't go by this: it still uses the dGPU.
+    Environment = [
+      "__EGL_VENDOR_LIBRARY_FILENAMES=/run/opengl-driver/share/glvnd/egl_vendor.d/50_mesa.json"
+    ];
+    # A process stuck in the driver outlives SIGKILL: don't wait 90 s for it.
+    TimeoutStopSec = 10;
+  };
 }
