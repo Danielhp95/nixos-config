@@ -9,15 +9,12 @@ in
   programs.mpv = {
     enable = true;
     config = {
-      # OSD only: subtitles are content and keep their own colours.
-      # `background` is the letterbox (default: a light checkerboard).
+      # OSD only: subtitles are content and keep their own colours, and the
+      # bars around the video stay mpv's default black.
       # Colours are AARRGGBB (colour.argb).
       osd-color = argb "FF" pal.fg;
       osd-outline-color = argb "FF" pal.bgDeep;
       osd-back-color = argb "AF" pal.bg;
-      background = "color";
-      background-color = argb "FF" pal.bgDeep;
-
       ytdl-format = "bestvideo+bestaudio";
       keep-open = true; # Don't close mpv when video is done
       # VA-API on the iGPU (iHD). Not auto-safe: that tries Vulkan video decode
