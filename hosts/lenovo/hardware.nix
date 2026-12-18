@@ -145,8 +145,8 @@ in
 
   services = {
     logind.settings.Login.HandleLidSwitchDocked = "suspend";
-    # logind.settings.Login.HandleLidSwitch = "suspend";
-    logind.settings.Login.HandleLidSwitch = "ignore";
+    logind.settings.Login.HandleLidSwitch = "suspend";
+    # logind.settings.Login.HandleLidSwitch = "ignore";
 
     # Goodix 27c6:6594 in the power button (enrol: fprintd-enroll). Turns on
     # pam_fprintd for every PAM service; greetd and login opt out below.
