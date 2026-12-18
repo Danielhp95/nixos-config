@@ -1,5 +1,81 @@
 # Desktop applications that need no configuration of their own here.
-{ pkgs, ... }:
+{ pkgs, theme, ... }:
+let
+  # tork hardcodes 256-colour greens (internal/tui/styles.go) with no theme
+  # setting, so its source is rewritten to the palette: dark half for dark
+  # terminals, light half for light ones (lipgloss.AdaptiveColor).
+  d = theme.hash;
+  l = theme.light.hash;
+  adaptive = light: dark: ''lipgloss.AdaptiveColor{Light: "${light}", Dark: "${dark}"}'';
+  named = {
+    colBrand = "accent";
+    colBrand2 = "accentDim";
+    colFg = "fg";
+    colText = "fgSoft";
+    colMuted = "muted";
+    colFaint = "fgDim";
+    colBorder = "border";
+    colSel = "surface";
+    colGreen = "olive";
+    colAmber = "gold";
+    colRose = "error";
+    colBlue = "steel";
+    colViolet = "mauve";
+  };
+  # The wordmark gradient, top to bottom: tork's original [light, dark]
+  # indices and the slot that replaces each.
+  gradient = [
+    [
+      "22"
+      "157"
+      "accentBright"
+    ]
+    [
+      "28"
+      "151"
+      "accent"
+    ]
+    [
+      "29"
+      "114"
+      "accent"
+    ]
+    [
+      "35"
+      "108"
+      "accentDim"
+    ]
+    [
+      "64"
+      "72"
+      "accentDim"
+    ]
+    [
+      "65"
+      "65"
+      "ash"
+    ]
+  ];
+  torkPatch =
+    builtins.concatStringsSep "\n" (
+      builtins.attrValues (
+        builtins.mapAttrs (
+          n: s:
+          "sed -i -E 's|^(\\t${n} +=) lipgloss\\.AdaptiveColor\\{[^}]*\\}|\\1 ${adaptive l.${s} d.${s}}|' internal/tui/styles.go"
+        ) named
+      )
+    )
+    + "\n"
+    + builtins.concatStringsSep "\n" (
+      map (
+        g:
+        let
+          s = builtins.elemAt g 2;
+        in
+        "sed -i 's|Light: \"${builtins.elemAt g 0}\", Dark: \"${builtins.elemAt g 1}\"|Light: \"${l.${s}}\", Dark: \"${d.${s}}\"|' internal/tui/styles.go"
+      ) gradient
+    );
+in
 {
   home.sessionVariables = {
     BROWSER = "firefox";
@@ -48,7 +124,9 @@
     gparted
     # Its "Open in Terminal" entry comes from nixos/desktop.nix.
     nautilus
-    tork # terminal torrent search and download
+    (tork.overrideAttrs (old: {
+      postPatch = (old.postPatch or "") + torkPatch;
+    })) # terminal torrent search and download
   ];
 
   # Started with the graphical session, in the tray.
