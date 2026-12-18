@@ -50,7 +50,6 @@ in
         # (the fetcher rule below): reading the head of every file there is slow
         mime-ext
         yamb
-        restore
         # Thumbnail + metadata preview (needs mediainfo, ffmpeg and
         # imagemagick). Upstream deprecated it on 2026-09-08, as it did
         # restore.yazi and gvfs.yazi, with yazi 26.9.1 the newest it supports.
@@ -208,7 +207,6 @@ in
   home.packages = with pkgs; [
     exiftool # Tool to read, write and edit EXIF meta information
     imagemagick # For resizing preview images
-    trash-cli # required by restore.yazi
     mediainfo # required by mediainfo.yazi (ffmpeg comes from ../media.nix)
     # `gio`, which every gvfs.yazi action shells out to: services.gvfs ships
     # only the daemons, the CLI lives in glib.

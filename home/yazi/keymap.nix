@@ -38,8 +38,6 @@ in
   (key "c a" "plugin compress" "Archive selected files")
   (key "y" "plugin ucp copy" "Yank, also to the system clipboard")
   (key "p" "plugin ucp paste" "Paste, from the system clipboard first")
-  # Trash restore (needs trash-cli)
-  (key "d u" "plugin restore" "Restore last deleted files/folders")
   # Bookmarks (yamb)
   (key "u a" "plugin yamb -- save" "Add bookmark")
   (key "u g" "plugin yamb -- jump_by_key" "Jump bookmark by key")
