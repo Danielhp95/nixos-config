@@ -1,5 +1,5 @@
 # wiremix, the TUI mixer Super+Shift+A opens (hyprland.lua).
-{ theme, ... }:
+{ theme, pkgs, ... }:
 let
   p = theme.hash;
 
@@ -34,13 +34,18 @@ let
     dropdown_icon.fg = p.fgDim;
 
     # Volume is the slider the user sets: the accent, as noctalia's volume
-    # OSD and bar slider (material primary). Peaks run calm -> hot like btop's
-    # meters: sage lit, error past 0 dB (never the accent, so a clip stands
-    # apart from the volume bar beside it).
+    # OSD and bar slider (material primary). Peaks blend cell by cell from
+    # steel at the quiet end to goldBright at 0 dB (meter_active_end comes
+    # from ./meter-gradient.patch; the blend follows the level, so quiet
+    # sound stays steel), then error past 0 dB (never the accent, so a clip
+    # stands apart from the volume bar beside it). Slots, not hues: Ember's
+    # steel is magma, so there the meter is a growing flame; other palettes
+    # get whatever their steel and goldBright are.
     volume_filled.fg = p.accent;
     volume_empty.fg = p.divider;
-    meter_active.fg = p.sage;
-    meter_center_active.fg = p.sage;
+    meter_active.fg = p.steel;
+    meter_active_end.fg = p.goldBright;
+    meter_center_active.fg = p.steel;
     meter_overload.fg = p.error;
     meter_inactive.fg = p.border;
     meter_center_inactive.fg = p.border;
@@ -56,6 +61,11 @@ in
 {
   programs.wiremix = {
     enable = true;
+
+    # The meter gradient (meter_active_end), not upstream.
+    package = pkgs.wiremix.overrideAttrs (old: {
+      patches = (old.patches or [ ]) ++ [ ./meter-gradient.patch ];
+    });
 
     settings = {
       theme = theme.meta.slug;

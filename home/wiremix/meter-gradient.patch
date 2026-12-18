@@ -1,0 +1,221 @@
+diff --git i/src/config.rs w/src/config.rs
+index ac871b0..8f81463 100644
+--- i/src/config.rs
++++ w/src/config.rs
+@@ -188,6 +188,10 @@ pub struct Theme {
+     pub volume_filled: Style,
+     pub meter_inactive: Style,
+     pub meter_active: Style,
++    /// When set, active meter cells blend from meter_active to this colour
++    /// by level (RGB foregrounds only).
++    #[serde(default)]
++    pub meter_active_end: Option<Style>,
+     pub meter_overload: Style,
+     pub meter_center_inactive: Style,
+     pub meter_center_active: Style,
+diff --git i/src/config/theme.rs w/src/config/theme.rs
+index 6919078..15db0f5 100644
+--- i/src/config/theme.rs
++++ w/src/config/theme.rs
+@@ -24,6 +24,7 @@ pub struct ThemeOverlay {
+     volume_filled: Option<StyleDef>,
+     meter_inactive: Option<StyleDef>,
+     meter_active: Option<StyleDef>,
++    meter_active_end: Option<StyleDef>,
+     meter_overload: Option<StyleDef>,
+     meter_center_inactive: Option<StyleDef>,
+     meter_center_active: Option<StyleDef>,
+@@ -103,6 +104,9 @@ impl TryFrom<ThemeOverlay> for Theme {
+         set!(volume_filled);
+         set!(meter_inactive);
+         set!(meter_active);
++        if let Some(end) = overlay.meter_active_end {
++            theme.meter_active_end = Some(end.into());
++        }
+         set!(meter_overload);
+         set!(meter_center_inactive);
+         set!(meter_center_active);
+@@ -138,6 +142,7 @@ impl Default for Theme {
+             volume_filled: Style::default().fg(Color::LightBlue),
+             meter_inactive: Style::default().fg(Color::DarkGray),
+             meter_active: Style::default().fg(Color::LightGreen),
++            meter_active_end: None,
+             meter_overload: Style::default().fg(Color::Red),
+             meter_center_inactive: Style::default().fg(Color::DarkGray),
+             meter_center_active: Style::default().fg(Color::LightGreen),
+@@ -182,6 +187,7 @@ impl Theme {
+             volume_filled: Style::default().add_modifier(Modifier::BOLD),
+             meter_inactive: Style::default().add_modifier(Modifier::DIM),
+             meter_active: Style::default().add_modifier(Modifier::BOLD),
++            meter_active_end: None,
+             meter_overload: Style::default().add_modifier(Modifier::BOLD),
+             meter_center_inactive: Style::default().add_modifier(Modifier::DIM),
+             meter_center_active: Style::default().add_modifier(Modifier::BOLD),
+@@ -215,6 +221,7 @@ impl Theme {
+             volume_filled: Style::default(),
+             meter_inactive: Style::default(),
+             meter_active: Style::default(),
++            meter_active_end: None,
+             meter_overload: Style::default(),
+             meter_center_inactive: Style::default(),
+             meter_center_active: Style::default(),
+diff --git i/src/meter.rs w/src/meter.rs
+index 2e8200c..ed50d05 100644
+--- i/src/meter.rs
++++ w/src/meter.rs
+@@ -5,9 +5,50 @@ use ratatui::{
+     text::{Line, Span},
+ };
+ 
++use ratatui::style::{Color, Style};
++
+ use crate::config::Config;
+ 
+-fn render_peak(peak: f32, area: Rect) -> (usize, usize, usize) {
++/// The active part of a meter: `size` cells counted from the quiet end, of
++/// `span` cells up to 0 dB. With `meter_active_end` set and both foregrounds
++/// RGB, each cell takes its colour from its level, so a quiet signal stays at
++/// meter_active and only a loud one reaches meter_active_end.
++fn active_spans<'a>(
++    glyph: &'a str,
++    size: usize,
++    span: usize,
++    reversed: bool,
++    config: &Config,
++) -> Vec<Span<'a>> {
++    let start = config.theme.meter_active;
++    let gradient = match (start.fg, config.theme.meter_active_end) {
++        (Some(Color::Rgb(r0, g0, b0)), Some(end)) => match end.fg {
++            Some(Color::Rgb(r1, g1, b1)) => Some(((r0, g0, b0), (r1, g1, b1))),
++            _ => None,
++        },
++        _ => None,
++    };
++    let Some(((r0, g0, b0), (r1, g1, b1))) = gradient else {
++        return vec![Span::styled(glyph.repeat(size), start)];
++    };
++    let lerp = |a: u8, b: u8, t: f32| {
++        (a as f32 + (b as f32 - a as f32) * t).round() as u8
++    };
++    let denom = span.saturating_sub(1).max(1) as f32;
++    let mut spans: Vec<Span<'a>> = (0..size)
++        .map(|i| {
++            let t = (i as f32 / denom).min(1.0);
++            let fg = Color::Rgb(lerp(r0, r1, t), lerp(g0, g1, t), lerp(b0, b1, t));
++            Span::styled(glyph, Style { fg: Some(fg), ..start })
++        })
++        .collect();
++    if reversed {
++        spans.reverse();
++    }
++    spans
++}
++
++fn render_peak(peak: f32, area: Rect) -> (usize, usize, usize, usize) {
+     fn normalize(value: f32) -> f32 {
+         let amplitude = 10.0_f32.powf(value / 60.0);
+         let min = 10.0_f32.powf(-60.0 / 60.0);
+@@ -35,7 +76,7 @@ fn render_peak(peak: f32, area: Rect) -> (usize, usize, usize) {
+         .saturating_sub(active_size)
+         .saturating_sub(overload_size);
+ 
+-    (active_size, overload_size, inactive_size)
++    (active_size, overload_size, inactive_size, zero_char)
+ }
+ 
+ pub fn render_stereo(
+@@ -60,9 +101,9 @@ pub fn render_stereo(
+     let (left_peak, right_peak) = peaks.unwrap_or_default();
+ 
+     let area = meter_left;
+-    let (active_peak, overload_peak, inactive_peak) =
++    let (active_peak, overload_peak, inactive_peak, zero_char) =
+         render_peak(left_peak, area);
+-    Line::from(vec![
++    [
+         Span::styled(
+             config.char_set.meter_left_inactive.repeat(inactive_peak),
+             config.theme.meter_inactive,
+@@ -71,22 +112,31 @@ pub fn render_stereo(
+             config.char_set.meter_left_overload.repeat(overload_peak),
+             config.theme.meter_overload,
+         ),
+-        Span::styled(
+-            config.char_set.meter_left_active.repeat(active_peak),
+-            config.theme.meter_active,
+-        ),
+-    ])
++    ]
++    .into_iter()
++    .chain(active_spans(
++        &config.char_set.meter_left_active,
++        active_peak,
++        zero_char,
++        true,
++        config,
++    ))
++    .collect::<Line>()
+     .alignment(Alignment::Right)
+     .render(area, buf);
+ 
+     let area = meter_right;
+-    let (active_peak, overload_peak, inactive_peak) =
++    let (active_peak, overload_peak, inactive_peak, zero_char) =
+         render_peak(right_peak, area);
+-    Line::from(vec![
+-        Span::styled(
+-            config.char_set.meter_right_active.repeat(active_peak),
+-            config.theme.meter_active,
+-        ),
++    active_spans(
++        &config.char_set.meter_right_active,
++        active_peak,
++        zero_char,
++        false,
++        config,
++    )
++    .into_iter()
++    .chain([
+         Span::styled(
+             config.char_set.meter_right_overload.repeat(overload_peak),
+             config.theme.meter_overload,
+@@ -96,6 +146,7 @@ pub fn render_stereo(
+             config.theme.meter_inactive,
+         ),
+     ])
++    .collect::<Line>()
+     .render(area, buf);
+ 
+     let live_line = if peaks.is_some() {
+@@ -140,13 +191,17 @@ pub fn render_mono(
+     let meter_mono = layout[1];
+ 
+     let area = meter_mono;
+-    let (active_peak, overload_peak, inactive_peak) =
++    let (active_peak, overload_peak, inactive_peak, zero_char) =
+         render_peak(mono_peak, area);
+-    Line::from(vec![
+-        Span::styled(
+-            config.char_set.meter_right_active.repeat(active_peak),
+-            config.theme.meter_active,
+-        ),
++    active_spans(
++        &config.char_set.meter_right_active,
++        active_peak,
++        zero_char,
++        false,
++        config,
++    )
++    .into_iter()
++    .chain([
+         Span::styled(
+             config.char_set.meter_right_overload.repeat(overload_peak),
+             config.theme.meter_overload,
+@@ -156,6 +211,7 @@ pub fn render_mono(
+             config.theme.meter_inactive,
+         ),
+     ])
++    .collect::<Line>()
+     .render(area, buf);
+ 
+     let live_line = if peak.is_some() {
