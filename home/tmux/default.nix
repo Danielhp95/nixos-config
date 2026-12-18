@@ -133,6 +133,14 @@ let
   # it with --no-config-file; tmux comes in as argv, pinning the one built here.
   statusDaemon = pkgs.writers.writeNuBin "tmux-status-daemon" (builtins.readFile ./status-daemon.nu);
 
+  # prefix S (see agent-status-open.nu). ps comes from the server's PATH.
+  agentStatusOpen = pkgs.writers.writeNuBin "tmux-agent-status" (
+    builtins.readFile ./agent-status-open.nu
+  );
+  agentStatusBinding = ''
+    bind S run-shell -b "${lib.getExe agentStatusOpen} ${lib.getExe' config.programs.agent-status.package "agent-status"} '#{pane_id}' '#{pane_pid}' '#{client_name}'"
+  '';
+
   # Last and in the background, not via programs.tmux.plugins (which runs them
   # above extraConfig): they read pluginOptions at load time, and their
   # synchronous round-trips cost ~236ms of a cold start. One chained -b keeps
@@ -196,6 +204,11 @@ in
     terminal = "tmux-256color";
     # Order matters here — see loadPlugins.
     extraConfig =
-      pluginOptions + slotOptions + paletteOptions + builtins.readFile ./tmux.conf + loadPlugins;
+      pluginOptions
+      + slotOptions
+      + paletteOptions
+      + builtins.readFile ./tmux.conf
+      + agentStatusBinding
+      + loadPlugins;
   };
 }
